@@ -24,22 +24,73 @@ cues.forEach((c, i) => {
   const e = document.createElement("div");
   e.className = "cue " + c.tier;
   e.id = "cue-" + i;
-  e.textContent = c.text;
+  e.dataset.role = c.function || "";
+  e.dataset.layout = c.layout || "";
+  const child = (text, css={}) => {
+    const span = document.createElement("span");
+    span.textContent = text;
+    Object.assign(span.style,css);
+    e.appendChild(span);
+    return span;
+  };
+  const renderText = text => {
+    const index = c.highlight ? text.indexOf(c.highlight) : -1;
+    if (index < 0) { child(text); return; }
+    child(text.slice(0,index));
+    child(c.highlight,{fontWeight:"800",color:c.accent || "inherit"});
+    child(text.slice(index+c.highlight.length));
+  };
+  if (c.layout === "竖排") {
+    e.style.display = "flex";
+    e.style.flexDirection = "column";
+    Array.from(c.text).forEach(ch => child(ch,{display:"block",lineHeight:"1.09"}));
+  } else if (c.layout === "对照") {
+    e.style.display = "flex";
+    e.style.gap = "1.4em";
+    c.text.split("\n").forEach(t => child(t,{display:"block"}));
+  } else {
+    if (c.layout === "双语") child(c.original,{display:"block",fontSize:".72em",marginBottom:".16em"});
+    if (c.layout === "引文") e.style.lineHeight = "1.55";
+    if (["侧标","署名"].includes(c.layout)) e.style.textAlign = "left";
+    if (c.layout === "署名") e.style.lineHeight = "1.65";
+    if (c.layout === "角标") e.style.letterSpacing = ".065em";
+    if (c.effect === "错落" && !c.highlight)
+      Array.from(c.text).forEach(ch=>child(ch,{display:"inline-block"}));
+    else renderText(c.text);
+  }
   root.appendChild(e);
   const speech = c.tier === "L1";
   const x = c.x ?? 50;
   const y = c.y ?? (%%WIDTH%% < %%HEIGHT%% ? 82 : 90);
   const size = (c.size ?? 4.2) * unit;
+  const weights = {"轻":400,"中":500,"强":700,"主视觉":800};
   Object.assign(e.style, {
     left:x+"%", top:y+"%", transform:"translate(-50%, -50%)",
-    color:c.ink, fontWeight:c.weight || 400, fontSize:size+"px", fontFamily:c.font || '"Songti SC","Noto Serif CJK SC",serif'
+    color:c.ink, fontWeight:c.weight || weights[c.emphasis] || 400, fontSize:size+"px", fontFamily:c.font || '"Songti SC","Noto Serif CJK SC",serif'
   });
   const room = %%WIDTH%% * Math.max(0.1, 2 * Math.min(x,100-x)/100 - .10);
   if (speech && e.offsetWidth > room)
     e.style.fontSize = size * room / e.offsetWidth + "px";
-  // Simple timing proof only. Implement the chosen title artwork and movement here.
-  const fade = Math.min(speech ? .075 : .16, (c.end-c.start)/4);
-  timeline.to(e,{opacity:1,duration:fade,ease:"power1.out"}, c.start);
+  // The artwork for a custom shot is authored after the timing proof.
+  const duration = c.end-c.start;
+  const fade = Math.min(speech ? .075 : .16, duration/4);
+  const enter = Math.min(.36,duration*.24);
+  if (c.effect === "静置") {
+    timeline.set(e,{opacity:1},c.start);
+    timeline.set(e,{opacity:0},c.end);
+    return;
+  }
+  if (c.effect === "遮罩") {
+    timeline.set(e,{opacity:1},c.start);
+    timeline.fromTo(e,{clipPath:"inset(-12% 100% -12% -12%)"},
+      {clipPath:"inset(-12% -12% -12% -12%)",duration:enter,ease:"power2.out"},c.start);
+  } else if (c.effect === "错落") {
+    timeline.set(e,{opacity:1},c.start);
+    timeline.fromTo([...e.children],{opacity:0,y:unit*.55},
+      {opacity:1,y:0,duration:enter*.6,stagger:{amount:enter*.4},ease:"power2.out"},c.start);
+  } else {
+    timeline.to(e,{opacity:1,duration:fade,ease:"power1.out"}, c.start);
+  }
   timeline.to(e,{opacity:0,duration:fade,ease:"power1.in"}, c.end-fade);
 });
 window.__timelines = window.__timelines || {};

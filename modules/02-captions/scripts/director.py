@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 
+from caption_policy import GENRES, LEGACY, design, suggest, infer_genre
 from chinese_subtitle_prep import parse_srt_vtt
 
 HERE = Path(__file__).resolve().parent
@@ -66,7 +67,7 @@ def prepare(args):
     out.mkdir(parents=True, exist_ok=True)
     require(not any(out.iterdir()), "请换一个空工作目录，避免覆盖旧的审片和定稿")
     run([sys.executable, str(HERE/"analyze_footage.py"), str(media), "-o", str(out),
-         "--genre", args.genre, "--max-frames", str(args.samples)], out/"analysis.log")
+         "--genre", GENRES.get(args.genre, {}).get("visual", args.genre), "--max-frames", str(args.samples)], out/"analysis.log")
     profile = json.loads((out/"footage_profile.json").read_text())
     meta = profile["meta"]
     require(meta["mediaType"] == "video" and meta["durationSec"] > 0, "请提供有效原视频")
@@ -85,10 +86,14 @@ def prepare(args):
     for a, b in zip(bounds, bounds[1:]):
         n = max(1, math.ceil((b-a)/8))
         windows.extend([round(a+(b-a)*i/n, 3), round(a+(b-a)*(i+1)/n, 3)] for i in range(n))
-    plan = dict(theme="", visualDirection="", audioReview="none" if not meta["hasAudio"] and not cues else "pending",
+    genre = args.genre if args.genre in GENRES else infer_genre(cues)
+    for cue in cues:
+        cue.update(function="待听辨", emphasis="轻")
+    plan = dict(version="0.9.0", genre=genre, genreReason="", theme="", visualDirection="", audioReview="none" if not meta["hasAudio"] and not cues else "pending",
                 audioNote="", dialogue=cues, decisions=[
                     dict(start=a, end=b, evidence="", reason="", action="pending") for a,b in windows])
     dump(out/"director_plan.json", plan)
+    dump(out/"suggestions.json", suggest(genre, plan["decisions"], cues))
     info = dict(status=status, transcriptSource=str(subs) if subs else None,
                 rawCueCount=len(cues), windows=len(windows), previewFrames=len(profile["shots"]),
                 duration=meta["durationSec"], work=str(out))
@@ -111,6 +116,11 @@ def interval(item, total, label):
 
 
 def compile_plan(plan, meta):
+    modern = plan.get("version") == "0.9.0"
+    require(modern or "version" not in plan or plan["version"] == "0.8.0", "未知决策单版本")
+    if modern:
+        require(plan.get("genre") in GENRES, "未知题材")
+        nonempty(plan, "genreReason", "全片")
     total = meta["durationSec"]
     nonempty(plan, "theme visualDirection", "全片")
     voice = plan["audioReview"]
@@ -133,9 +143,12 @@ def compile_plan(plan, meta):
         for key in ("x", "y", "size"):
             if key in line:
                 require(type(line[key]) in (int, float) and 0 < line[key] < 100, f"{label} {key} 应为百分比")
-        weight = line.get("weight", 500)
+        default_weight = {"轻":400,"中":500,"强":700,"主视觉":800}.get(line.get("emphasis"),500) if modern else 500
+        weight = line.get("weight", default_weight)
         require(type(weight) is int and 100 <= weight <= 900, f"{label} 字重不合法")
         options = {key:line[key] for key in ("font","size","x","y") if key in line}
+        if modern:
+            options.update(design(line, True, label))
         events.append(dict(start=a, end=b, text=line["text"], tier="L1", weight=weight,
                            ink=line.get("ink", "#F7F5F0"), **options))
     cursor = 0
@@ -145,6 +158,8 @@ def compile_plan(plan, meta):
         require(abs(a-cursor) < 0.0005, f"{label} 时间轴存在空缺或重叠")
         cursor = b
         nonempty(shot, "evidence reason",label)
+        if modern:
+            require(shot.get("genre",plan["genre"]) in GENRES, f"{label} 未知题材")
         action = shot["action"]
         require(action in ("hold","L2","L3"), f"{label} 还未决定是否加字")
         if action == "hold":
@@ -158,9 +173,24 @@ def compile_plan(plan, meta):
         require(shot.get("ink") and shot.get("font"), f"{label} 未设计字色或字体")
         if b-a < 0.8 or len(shot["text"])/(b-a) > 7:
             print(f"{label} 标题可能来不及读完，请复核", file=sys.stderr)
-        events.append(dict(shot, tier=action))
+        event = dict(shot, tier=action)
+        if modern:
+            event.update(design(shot, False, label))
+        events.append(event)
     require(abs(cursor-total) < 0.0005, "未覆盖完整素材")
-    return sorted(events, key=lambda e:e["start"])
+    events.sort(key=lambda e:e["start"])
+    if modern:
+        # Parallel tracks can be intentional, so warn rather than discarding speech.
+        last = {}
+        for event in events:
+            speech = event["tier"] == "L1"
+            other = last.get(not speech)
+            if other and other["end"] > event["start"]:
+                left, right = ["".join(c["text"].split()) for c in (event,other)]
+                if left in right or right in left:
+                    print(f'{event["start"]}s 双轨文字重复，优先考虑行内强调', file=sys.stderr)
+            last[speech] = event
+    return events
 
 
 def build(args):
@@ -169,9 +199,13 @@ def build(args):
     plan = json.loads((out/"director_plan.json").read_text())
     events = compile_plan(plan, meta)
     timeline = dict(duration=meta["durationSec"], width=meta["width"], height=meta["height"], cues=events)
+    if plan.get("version") == "0.9.0":
+        timeline.update(version="0.9.0", genre=plan["genre"], visualDirection=plan["visualDirection"])
     require(not args.project.exists() or not any(args.project.iterdir()), "请输出到新目录，保留已精修的工程")
     args.project.mkdir(parents=True, exist_ok=True)
     dump(args.project/"timeline.json", timeline)
+    if plan.get("version") == "0.9.0":
+        dump(args.project/"review.json", review_sheet(timeline))
     if not events:
         print("全片保留原画及原声，无需渲染空轨道")
         return
@@ -183,6 +217,42 @@ def build(args):
     print(f"{len(events)} 条字幕已编入透明预演工程。须合成原片审看，重点字需按设计精修。")
 
 
+def refresh(args):
+    plan = json.loads((args.work/"director_plan.json").read_text())
+    require(plan.get("genre") in GENRES, "请先填写题材")
+    dump(args.work/"suggestions.json", suggest(plan["genre"],plan["decisions"],plan["dialogue"]))
+
+
+def review_sheet(timeline):
+    titles = [dict(index=i, text=c["text"], scores=[], veto=None)
+              for i,c in enumerate(timeline["cues"]) if c["tier"]=="L3" or c.get("emphasis")=="主视觉"]
+    return dict(necessity="", fit="", aesthetics="", approved=None, comparisons=[], titles=titles)
+
+
+def audit(args):
+    timeline = json.loads((args.project/"timeline.json").read_text())
+    review = json.loads((args.project/"review.json").read_text())
+    nonempty(review, "necessity fit aesthetics", "复审")
+    require(review.get("approved") is True, "请在实际复审并解决问题后确认通过")
+    paths = review["comparisons"]
+    require(isinstance(paths,list) and (paths or not timeline["cues"]), "缺少实际对照帧")
+    for path in paths:
+        image = args.project/path
+        require(image.is_file() and image.stat().st_size > 0, f"找不到复审帧 {path}")
+        from PIL import Image
+        with Image.open(image) as frame:
+            frame.verify()
+    expected = review_sheet(timeline)["titles"]
+    require(len(expected)==len(review["titles"]), "主标题审查数量不符")
+    for ref, title in zip(expected, review["titles"]):
+        require((ref["index"],ref["text"]) == (title["index"],title["text"]), "请重新核对标题")
+        scores = title["scores"]
+        require(title["veto"] is False and len(scores)==5 and
+                all(type(x) is int and x in (1,2) for x in scores) and sum(scores)>=8,
+                f"需重新审片 {ref['text']}")
+    print("复审记录完整。审美及内容结论由实际审片者负责。")
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     sub = cli.add_subparsers(dest="action", required=True)
@@ -192,15 +262,17 @@ def main():
     start.add_argument("--subs", type=Path)
     start.add_argument("--model")
     start.add_argument("--language",default="auto")
-    start.add_argument("--genre",default="auto")
+    start.add_argument("--genre",default="auto", choices=["auto",*GENRES,*LEGACY])
     start.add_argument("--no-asr",action="store_true")
     start.add_argument("--samples",type=int,default=24)
     finish = sub.add_parser("build")
     finish.add_argument("work",type=Path)
     finish.add_argument("-o","--project",type=Path,required=True)
+    sub.add_parser("suggest").add_argument("work",type=Path)
+    sub.add_parser("audit").add_argument("project",type=Path)
     args = cli.parse_args()
     try:
-        (prepare if args.action=="prepare" else build)(args)
+        {"prepare":prepare,"build":build,"suggest":refresh,"audit":audit}[args.action](args)
     except (OSError, KeyError, TypeError, ValueError) as exc:
         cli.error(str(exc))
 
