@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>EP02 电影级动态字幕 — 四大设计母流派纯净实渲样片（v0.3）</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Songti SC";
+        src: local("Songti SC Light"), local("STSongti-SC-Light");
+        font-weight: 300;
+      }
+      @font-face {
+        font-family: "Songti SC";
+        src: local("Songti SC"), local("STSongti-SC-Regular"), local("STSong");
+        font-weight: 400 600;
+      }
+      @font-face {
+        font-family: "Songti SC";
+        src: local("Songti SC Black"), local("STSongti-SC-Black"), local("Songti SC Bold");
+        font-weight: 700 900;
+      }
+      @font-face {
+        font-family: "Lantinghei SC";
+        src: local("Lantinghei SC Heavy"), local("Lantinghei SC"), local("Hiragino Sans GB W6");
+        font-weight: 700 900;
+      }
+      @font-face {
+        font-family: "SF Mono";
+        src: local("SFMono-Regular"), local("SF Mono"), local("Menlo-Regular"), local("Menlo");
+        font-weight: 400 600;
+      }
+      @font-face {
+        font-family: "SF Mono";
+        src: local("SFMono-Bold"), local("Menlo-Bold"), local("Menlo");
+        font-weight: 700 800;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #07080b;
+        color: #f7f5f0;
+        font-family: "Songti SC", serif;
+        overflow: hidden;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #07080b;
+      }
+
+      .scenes-track {
+        position: absolute;
+        inset: 0;
+      }
+
+      .clip {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+
+      .plate-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .film-grain {
+        position: absolute;
+        inset: 0;
+        opacity: 0.03;
+        pointer-events: none;
+        z-index: 50;
+      }
+
+      /* 通用 L1 食贫道 2026 黄金口播字幕底盘 */
+      .l1-wrap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 76px;
+        z-index: 20;
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
+      }
+      .l1-text {
+        font-family: "Songti SC", serif;
+        font-weight: 500;
+        font-size: 46px;
+        line-height: 1.3;
+        letter-spacing: 0.08em;
+        color: #f7f5f0;
+        white-space: pre;
+        text-shadow:
+          0 2px 12px rgba(0, 0, 0, 0.84),
+          0 1px 3px rgba(0, 0, 0, 0.96);
+        opacity: 0;
+      }
+      .l1-text.on-light {
+        color: #161614;
+        text-shadow: none;
+      }
+
+      /* ================================================================
+         SCENE 1 (0.0s - 4.5s)｜流派 02：纯粹人文纪实诗意（零混搭、零红线、零角标）
+         ================================================================ */
+      #s1-bg {
+        filter: contrast(1.06) brightness(0.76) saturate(0.84);
+      }
+      .s1-scrim {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        background:
+          linear-gradient(180deg, rgba(6, 9, 14, 0.56) 0%, rgba(6, 9, 14, 0.24) 44%, rgba(6, 9, 14, 0.72) 100%),
+          radial-gradient(ellipse 85% 75% at 50% 45%, rgba(0, 0, 0, 0) 40%, rgba(4, 6, 10, 0.68) 100%);
+      }
+      .s1-center {
+        position: absolute;
+        inset: 0;
+        z-index: 6;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-bottom: 54px;
+      }
+      .s1-eyebrow {
+        font-family: "SF Mono", monospace;
+        font-weight: 600;
+        font-size: 16px;
+        letter-spacing: 0.34em;
+        padding-left: 0.34em;
+        color: rgba(244, 239, 228, 0.88);
+        margin-bottom: 24px;
+        opacity: 0;
+      }
+      .s1-title {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 48px;
+        font-family: "Songti SC", serif;
+        font-weight: 700;
+        font-size: 126px;
+        line-height: 1.1;
+        color: #f8f5ed;
+        text-shadow: 0 8px 36px rgba(0, 0, 0, 0.72);
+      }
+      .s1-ch {
+        display: inline-block;
+        opacity: 0;
+      }
+      .s1-sub {
+        margin-top: 22px;
+        font-family: "Songti SC", serif;
+        font-weight: 400;
+        font-size: 24px;
+        letter-spacing: 0.42em;
+        padding-left: 0.42em;
+        color: rgba(240, 232, 214, 0.86);
+        opacity: 0;
+      }
+
+      /* ================================================================
+         SCENE 2 (4.5s - 9.0s)｜流派 03：纯粹先锋人物前景抠像穿字（零角标）
+         ================================================================ */
+      #s2-bg {
+        z-index: 1;
+        filter: contrast(1.08) brightness(0.84) saturate(0.90);
+      }
+      .s2-scrim {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        background: linear-gradient(180deg, rgba(10, 12, 18, 0.36) 0%, rgba(10, 12, 18, 0.12) 48%, rgba(8, 10, 16, 0.76) 100%);
+      }
+      .s2-split-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 3;
+        pointer-events: none;
+      }
+      #s2-fg {
+        z-index: 4;
+        pointer-events: none;
+      }
+
+      /* ================================================================
+         SCENE 3 (9.0s - 13.5s)｜流派 06：纯粹瑞士平面海报（75% 呼吸留白，彻底去杂乱！）
+         ================================================================ */
+      .s3-paper {
+        position: absolute;
+        inset: 0;
+        background: #eceae2;
+        color: #141412;
+      }
+      .s3-grid-lines {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background-image: repeating-linear-gradient(
+          90deg,
+          rgba(20, 20, 18, 0.045) 0px,
+          rgba(20, 20, 18, 0.045) 1px,
+          transparent 1px,
+          transparent 160px
+        );
+        pointer-events: none;
+      }
+      .s3-stage {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-bottom: 84px;
+      }
+      .s3-dot-glow {
+        position: absolute;
+        width: 440px;
+        height: 440px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(244, 208, 63, 0.88) 0%, rgba(244, 208, 63, 0.78) 62%, rgba(244, 208, 63, 0) 76%);
+        z-index: 1;
+        opacity: 0;
+      }
+      .s3-poster-block {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .s3-index {
+        font-family: "SF Mono", monospace;
+        font-weight: 800;
+        font-size: 20px;
+        letter-spacing: 0.34em;
+        padding-left: 0.34em;
+        color: #141412;
+        margin-bottom: 18px;
+        opacity: 0;
+      }
+      .s3-hero-main {
+        font-family: "Lantinghei SC", sans-serif;
+        font-weight: 900;
+        font-size: 168px;
+        line-height: 1.06;
+        letter-spacing: 0.08em;
+        padding-left: 0.08em;
+        color: #141412;
+        opacity: 0;
+      }
+      .s3-hairline {
+        width: 140px;
+        height: 2px;
+        background: #141412;
+        margin-top: 34px;
+        opacity: 0;
+      }
+
+      /* ================================================================
+         SCENE 4 (13.5s - 18.0s)｜流派 05：极致克制暗黑字形镂空（全屏只留 1 个绝对主角！）
+         ================================================================ */
+      .s4-dark {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 75% 70% at 50% 48%, #16100c 0%, #080707 58%, #030304 100%);
+      }
+      .s4-ambient-ember {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: radial-gradient(ellipse 50% 38% at 50% 50%, rgba(235, 124, 42, 0.18) 0%, rgba(235, 124, 42, 0) 70%);
+        opacity: 0;
+      }
+      .s4-center {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-bottom: 24px;
+      }
+      .s4-kicker {
+        font-family: "SF Mono", monospace;
+        font-weight: 600;
+        font-size: 16px;
+        letter-spacing: 0.36em;
+        padding-left: 0.36em;
+        color: rgba(242, 214, 174, 0.86);
+        margin-bottom: 18px;
+        opacity: 0;
+      }
+      .s4-rule {
+        width: 120px;
+        height: 1px;
+        background: rgba(242, 184, 114, 0.72);
+        margin-bottom: 28px;
+        opacity: 0;
+      }
+      .s4-fire-type {
+        font-family: "Lantinghei SC", sans-serif;
+        font-weight: 900;
+        font-size: 278px;
+        line-height: 1.04;
+        letter-spacing: 0.08em;
+        padding-left: 0.08em;
+        color: #f4c88c;
+        background-image:
+          linear-gradient(180deg, rgba(255, 224, 152, 0.36) 0%, rgba(255, 118, 32, 0.22) 52%, rgba(168, 28, 12, 0.34) 100%),
+          url("assets/plates/09_city_sunset_skyline.jpg");
+        background-size: 165% 165%;
+        background-position: 50% 42%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 0 34px rgba(242, 132, 42, 0.44)) drop-shadow(0 18px 42px rgba(0, 0, 0, 0.88));
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="ep02-cinema-captions-showcase"
+      data-start="0"
+      data-width="1920"
+      data-height="1080"
+      data-duration="18"
+      data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;lowshelf&quot;,&quot;id&quot;:&quot;m1&quot;,&quot;label&quot;:&quot;Gentle Theater Sub&quot;,&quot;params&quot;:{&quot;frequency&quot;:75,&quot;gain&quot;:1.8}},{&quot;type&quot;:&quot;peaking&quot;,&quot;id&quot;:&quot;m2&quot;,&quot;label&quot;:&quot;Vocal Pocket Carve&quot;,&quot;params&quot;:{&quot;frequency&quot;:1400,&quot;gain&quot;:-5.5,&quot;q&quot;:0.75}},{&quot;type&quot;:&quot;peaking&quot;,&quot;id&quot;:&quot;m3&quot;,&quot;label&quot;:&quot;Reduce Mud&quot;,&quot;params&quot;:{&quot;frequency&quot;:320,&quot;gain&quot;:-3.0,&quot;q&quot;:1.2}},{&quot;type&quot;:&quot;highshelf&quot;,&quot;id&quot;:&quot;m4&quot;,&quot;label&quot;:&quot;Cinema Air&quot;,&quot;params&quot;:{&quot;frequency&quot;:8500,&quot;gain&quot;:1.8}},{&quot;type&quot;:&quot;compressor&quot;,&quot;id&quot;:&quot;m5&quot;,&quot;label&quot;:&quot;VO-Safe Glue&quot;,&quot;params&quot;:{&quot;threshold&quot;:-20,&quot;ratio&quot;:2.4,&quot;attack&quot;:10,&quot;release&quot;:180,&quot;knee&quot;:4,&quot;makeup&quot;:3.8,&quot;mix&quot;:0.75}},{&quot;type&quot;:&quot;truepeak&quot;,&quot;id&quot;:&quot;m6&quot;,&quot;label&quot;:&quot;VO Headroom Ceiling&quot;,&quot;params&quot;:{&quot;ceiling&quot;:-6.0,&quot;lookahead&quot;:3,&quot;release&quot;:80}}]}"
+    >
+      <!-- ========= 四层旁白友好型电影声效总线 ========= -->
+      <hf-audio-group
+        id="bed"
+        data-label="Cinema Ambient Bed"
+        data-volume="0.82"
+        data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;chorus&quot;,&quot;id&quot;:&quot;b1&quot;,&quot;label&quot;:&quot;Wide Stereo&quot;,&quot;params&quot;:{&quot;delay&quot;:14,&quot;depth&quot;:3.2,&quot;speed&quot;:0.32,&quot;mix&quot;:0.45}},{&quot;type&quot;:&quot;lowpass&quot;,&quot;id&quot;:&quot;b2&quot;,&quot;label&quot;:&quot;Velvet Top&quot;,&quot;params&quot;:{&quot;frequency&quot;:950,&quot;q&quot;:0.707,&quot;poles&quot;:&quot;2&quot;}},{&quot;type&quot;:&quot;reverb&quot;,&quot;id&quot;:&quot;b3&quot;,&quot;label&quot;:&quot;Hall&quot;,&quot;params&quot;:{&quot;size&quot;:0.85,&quot;damping&quot;:0.45,&quot;wet&quot;:0.38,&quot;dry&quot;:0.74}}]}"
+      ></hf-audio-group>
+      <hf-audio-group
+        id="motion"
+        data-label="Transition Whooshes"
+        data-volume="0.78"
+        data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;highpass&quot;,&quot;id&quot;:&quot;mo1&quot;,&quot;label&quot;:&quot;Clean Sub&quot;,&quot;params&quot;:{&quot;frequency&quot;:100,&quot;q&quot;:0.707,&quot;poles&quot;:&quot;2&quot;}},{&quot;type&quot;:&quot;reverb&quot;,&quot;id&quot;:&quot;mo2&quot;,&quot;label&quot;:&quot;Air Tail&quot;,&quot;params&quot;:{&quot;size&quot;:0.76,&quot;damping&quot;:0.40,&quot;wet&quot;:0.34,&quot;dry&quot;:0.78}}]}"
+      ></hf-audio-group>
+      <hf-audio-group
+        id="nodes"
+        data-label="Editorial Ticks"
+        data-volume="0.76"
+        data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;highpass&quot;,&quot;id&quot;:&quot;nd1&quot;,&quot;label&quot;:&quot;Low Cut&quot;,&quot;params&quot;:{&quot;frequency&quot;:280,&quot;q&quot;:0.707,&quot;poles&quot;:&quot;2&quot;}},{&quot;type&quot;:&quot;peaking&quot;,&quot;id&quot;:&quot;nd2&quot;,&quot;label&quot;:&quot;Soften&quot;,&quot;params&quot;:{&quot;frequency&quot;:3600,&quot;gain&quot;:-2.5,&quot;q&quot;:1.4}},{&quot;type&quot;:&quot;reverb&quot;,&quot;id&quot;:&quot;nd3&quot;,&quot;label&quot;:&quot;Studio Air&quot;,&quot;params&quot;:{&quot;size&quot;:0.72,&quot;damping&quot;:0.36,&quot;wet&quot;:0.38,&quot;dry&quot;:0.76}}]}"
+      ></hf-audio-group>
+      <hf-audio-group
+        id="climax"
+        data-label="VO-Safe Cinema Accents"
+        data-volume="0.68"
+        data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;peaking&quot;,&quot;id&quot;:&quot;cl0&quot;,&quot;label&quot;:&quot;Carve Mid&quot;,&quot;params&quot;:{&quot;frequency&quot;:1200,&quot;gain&quot;:-6.5,&quot;q&quot;:0.8}},{&quot;type&quot;:&quot;reverb&quot;,&quot;id&quot;:&quot;cl1&quot;,&quot;label&quot;:&quot;Cinema Hall&quot;,&quot;params&quot;:{&quot;size&quot;:0.84,&quot;damping&quot;:0.44,&quot;wet&quot;:0.32,&quot;dry&quot;:0.80}}]}"
+      ></hf-audio-group>
+
+      <!-- Layer 1: 电影氛围暗底 -->
+      <audio
+        id="bed-drone-1"
+        data-audio-group="bed"
+        src="assets/sfx/cinema-drone.mp3"
+        data-start="0"
+        data-duration="7.6"
+        data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:0.0},{&quot;t&quot;:0.9,&quot;v&quot;:0.42},{&quot;t&quot;:4.3,&quot;v&quot;:0.46},{&quot;t&quot;:4.6,&quot;v&quot;:0.30},{&quot;t&quot;:6.4,&quot;v&quot;:0.28},{&quot;t&quot;:7.5,&quot;v&quot;:0.0}]}]}"
+      ></audio>
+      <audio
+        id="bed-drone-2"
+        data-audio-group="bed"
+        src="assets/sfx/cinema-drone.mp3"
+        data-start="6.2"
+        data-duration="7.6"
+        data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:0.0},{&quot;t&quot;:1.0,&quot;v&quot;:0.28},{&quot;t&quot;:5.8,&quot;v&quot;:0.34},{&quot;t&quot;:7.5,&quot;v&quot;:0.0}]}]}"
+      ></audio>
+      <audio
+        id="bed-drone-3"
+        data-audio-group="bed"
+        src="assets/sfx/cinema-drone.mp3"
+        data-start="11.2"
+        data-duration="6.6"
+        data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:0.0},{&quot;t&quot;:1.2,&quot;v&quot;:0.36},{&quot;t&quot;:2.8,&quot;v&quot;:0.26},{&quot;t&quot;:5.4,&quot;v&quot;:0.18},{&quot;t&quot;:6.5,&quot;v&quot;:0.0}]}]}"
+      ></audio>
+
+      <!-- Scene 1 SFX -->
+      <audio
+        id="s1-whoosh"
+        data-audio-group="motion"
+        src="assets/sfx/whoosh-cinematic.mp3"
+        data-start="0.05"
+        data-media-start="1.4"
+        data-duration="2.4"
+        data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:0.06},{&quot;t&quot;:0.55,&quot;v&quot;:0.44},{&quot;t&quot;:1.35,&quot;v&quot;:0.28},{&quot;t&quot;:2.35,&quot;v&quot;:0.0}]}]}"
+      ></audio>
+      <audio id="s1-chime" data-audio-group="nodes" src="assets/sfx/chime.mp3" data-start="0.55" data-media-start="0.22" data-duration="2.0" data-volume="0.34"></audio>
+
+      <!-- Scene 2 SFX -->
+      <audio id="s2-whoosh" data-audio-group="motion" src="assets/sfx/whoosh.mp3" data-start="4.42" data-duration="0.58" data-volume="0.42"></audio>
+      <audio
+        id="s2-sub"
+        data-audio-group="climax"
+        src="assets/sfx/impact-bass-1.mp3"
+        data-start="4.68"
+        data-duration="1.10"
+        data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;lowpass&quot;,&quot;id&quot;:&quot;s2lp&quot;,&quot;label&quot;:&quot;Sub Tap&quot;,&quot;params&quot;:{&quot;frequency&quot;:115,&quot;q&quot;:0.707,&quot;poles&quot;:&quot;2&quot;}}]}"
+        data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:0.34},{&quot;t&quot;:0.20,&quot;v&quot;:0.24},{&quot;t&quot;:1.05,&quot;v&quot;:0.0}]}]}"
+      ></audio>
+      <audio id="s2-click" data-audio-group="nodes" src="assets/sfx/click-soft.mp3" data-start="4.80" data-volume="0.38"></audio>
+
+      <!-- Scene 3 SFX -->
+      <audio id="s3-click-1" data-audio-group="nodes" src="assets/sfx/click-soft.mp3" data-start="9.08" data-volume="0.42"></audio>
+      <audio id="s3-ping-1" data-audio-group="nodes" src="assets/sfx/ping.mp3" data-start="9.45" data-media-start="0.16" data-duration="0.95" data-volume="0.28"></audio>
+      <audio
+        id="s3-riser"
+        data-audio-group="motion"
+        src="assets/sfx/riser.mp3"
+        data-start="11.55"
+        data-media-start="1.05"
+        data-duration="1.95"
+        data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:0.05},{&quot;t&quot;:1.20,&quot;v&quot;:0.34},{&quot;t&quot;:1.86,&quot;v&quot;:0.52},{&quot;t&quot;:1.94,&quot;v&quot;:0.0}]}]}"
+      ></audio>
+
+      <!-- Scene 4 SFX -->
+      <audio
+        id="s4-braam"
+        data-audio-group="climax"
+        src="assets/sfx/trailer-braam.mp3"
+        data-start="13.48"
+        data-duration="3.10"
+        data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;lowpass&quot;,&quot;id&quot;:&quot;s4lp&quot;,&quot;label&quot;:&quot;Velvet Lowpass&quot;,&quot;params&quot;:{&quot;frequency&quot;:880,&quot;q&quot;:0.707,&quot;poles&quot;:&quot;2&quot;}}]}"
+        data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:0.36},{&quot;t&quot;:0.55,&quot;v&quot;:0.28},{&quot;t&quot;:1.50,&quot;v&quot;:0.12},{&quot;t&quot;:3.00,&quot;v&quot;:0.0}]}]}"
+      ></audio>
+      <audio id="s4-sparkle" data-audio-group="climax" src="assets/sfx/sparkle.mp3" data-start="13.65" data-duration="1.60" data-volume="0.24"></audio>
+
+      <!-- ========= 四大母流派纯净实渲镜头轨（每镜只用 1 种纯流派，极简零多余装饰） ========= -->
+      <div class="scenes-track" data-track-id="scenes">
+        <!-- SCENE 1: 0.0s - 4.5s｜流派 02 纯粹人文纪实诗意 -->
+        <section id="scene-1" class="clip" data-start="0" data-duration="4.5">
+          <img id="s1-bg" class="plate-img" src="assets/plates/01_landscape_hexi.jpg" alt="" />
+          <div class="s1-scrim"></div>
+          <div class="s1-center">
+            <div class="s1-eyebrow" id="s1-eyebrow">THE HEXI CORRIDOR · SILK ROAD · 121 BC</div>
+            <div class="s1-title" id="s1-title">
+              <span class="s1-ch" id="s1-c0">河</span>
+              <span class="s1-ch" id="s1-c1">西</span>
+              <span class="s1-ch" id="s1-c2">走</span>
+              <span class="s1-ch" id="s1-c3">廊</span>
+            </div>
+            <div class="s1-sub" id="s1-sub">丝路西行  三千里风沙与烟火</div>
+          </div>
+          <div class="l1-wrap">
+            <div class="l1-text" id="s1-l1">真正高级的电影字幕  从来不是喧宾夺主的花字</div>
+          </div>
+        </section>
+
+        <!-- SCENE 2: 4.5s - 9.0s｜流派 03 纯粹先锋人物前景抠像穿字 -->
+        <section id="scene-2" class="clip" data-start="4.5" data-duration="4.5">
+          <img id="s2-bg" class="plate-img" src="assets/plates/08_tech_creator_talkinghead.jpg" alt="" />
+          <div class="s2-scrim"></div>
+          <svg class="s2-split-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+            <defs>
+              <filter id="s2Shadow" x="-10%" y="-10%" width="120%" height="120%">
+                <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000000" flood-opacity="0.48" />
+              </filter>
+            </defs>
+            <g id="s2-left" opacity="0" filter="url(#s2Shadow)">
+              <text x="794" y="592" text-anchor="end" font-family="Lantinghei SC, sans-serif" font-weight="900" font-size="288" fill="#f4f1ea">彻底</text>
+            </g>
+            <g id="s2-right" opacity="0" filter="url(#s2Shadow)">
+              <text x="1126" y="592" text-anchor="start" font-family="Lantinghei SC, sans-serif" font-weight="900" font-size="288" fill="#e63946">洗牌</text>
+            </g>
+          </svg>
+          <img id="s2-fg" class="plate-img" src="assets/plates/08_tech_creator_fg.png" alt="" />
+          <div class="l1-wrap">
+            <div class="l1-text" id="s2-l1">当核心观点到来  大字退居人物背后  瞬间拉满景深冲击</div>
+          </div>
+        </section>
+
+        <!-- SCENE 3: 9.0s - 13.5s｜流派 06 纯粹瑞士平面海报（大留白、零杂乱） -->
+        <section id="scene-3" class="clip" data-start="9.0" data-duration="4.5">
+          <div class="s3-paper">
+            <div class="s3-grid-lines"></div>
+            <div class="s3-stage">
+              <div class="s3-dot-glow" id="s3-dot"></div>
+              <div class="s3-poster-block">
+                <div class="s3-index" id="s3-idx">03</div>
+                <div class="s3-hero-main" id="s3-main">视觉秩序</div>
+                <div class="s3-hairline" id="s3-line"></div>
+              </div>
+            </div>
+            <div class="l1-wrap">
+              <div class="l1-text on-light" id="s3-l1">留白与比例本身  就是最克制的高级感</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 4: 13.5s - 18.0s｜流派 05 极致克制暗黑字形镂空（全屏只留 1 个主角） -->
+        <section id="scene-4" class="clip" data-start="13.5" data-duration="4.5">
+          <div class="s4-dark">
+            <div class="s4-ambient-ember" id="s4-ember"></div>
+            <div class="s4-center">
+              <div class="s4-kicker" id="s4-kicker">REWRITE THE RULES · CINEMA TYPOGRAPHY</div>
+              <div class="s4-rule" id="s4-rule"></div>
+              <div class="s4-fire-type" id="s4-fire">重构规则</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 全画幅极淡胶片微颗粒 -->
+      <svg class="film-grain" width="100%" height="100%">
+        <filter id="cinemaGrain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.80" numOctaves="3" stitchTiles="stitch" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#cinemaGrain)" />
+      </svg>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // ============ SCENE 1 (0.0s - 4.5s) 纯粹人文光学显影 ============
+      tl.fromTo("#s1-bg", { scale: 1.0 }, { scale: 1.055, duration: 4.5, ease: "none" }, 0);
+      const s1Offsets = [-46, -15, 15, 46];
+      s1Offsets.forEach((dx, idx) => {
+        tl.fromTo(
+          `#s1-c${idx}`,
+          { opacity: 0, x: dx, filter: "blur(14px)", scale: 0.96 },
+          { opacity: 1, x: 0, filter: "blur(0px)", scale: 1.0, duration: 1.15, ease: "power2.out" },
+          0.32 + idx * 0.04
+        );
+      });
+      tl.fromTo("#s1-eyebrow", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 0.58);
+      tl.fromTo("#s1-sub", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.72, ease: "power2.out" }, 0.85);
+      tl.fromTo("#s1-l1", { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, 1.15);
+
+      // ============ SCENE 2 (4.5s - 9.0s) 纯粹先锋人物前景抠像穿字 ============
+      tl.fromTo("#s2-bg", { scale: 1.0 }, { scale: 1.045, duration: 4.5, ease: "none" }, 4.5);
+      tl.fromTo("#s2-fg", { scale: 1.0 }, { scale: 1.07, duration: 4.5, ease: "none" }, 4.5);
+      tl.fromTo("#s2-left", { opacity: 0, x: 110, scale: 0.92 }, { opacity: 1, x: 0, scale: 1.0, duration: 0.42, ease: "expo.out" }, 4.70);
+      tl.fromTo("#s2-right", { opacity: 0, x: -110, scale: 0.92 }, { opacity: 1, x: 0, scale: 1.0, duration: 0.42, ease: "expo.out" }, 4.78);
+      tl.fromTo("#s2-l1", { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, 5.15);
+
+      // ============ SCENE 3 (9.0s - 13.5s) 纯粹瑞士平面海报 ============
+      tl.fromTo("#s3-dot", { opacity: 0, scale: 0.62 }, { opacity: 1, scale: 1.0, duration: 0.85, ease: "expo.out" }, 9.08);
+      tl.fromTo("#s3-idx", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" }, 9.18);
+      tl.fromTo("#s3-main", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.62, ease: "expo.out" }, 9.28);
+      tl.fromTo("#s3-line", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.55, ease: "expo.out" }, 9.52);
+      tl.fromTo("#s3-l1", { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, 9.75);
+
+      // ============ SCENE 4 (13.5s - 18.0s) 极致克制暗黑字形镂空 ============
+      tl.fromTo("#s4-ember", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1.08, duration: 3.6, ease: "power2.out" }, 13.5);
+      tl.fromTo(
+        "#s4-fire",
+        { opacity: 0, scale: 0.92, filter: "blur(10px) drop-shadow(0 0 18px rgba(240,118,34,0.22))", backgroundPosition: "50% 56%" },
+        { opacity: 1, scale: 1.02, filter: "blur(0px) drop-shadow(0 0 36px rgba(242,132,42,0.46))", backgroundPosition: "50% 24%", duration: 4.2, ease: "power2.out" },
+        13.55
+      );
+
+      tl.fromTo("#s4-kicker", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 14.05);
+      tl.fromTo("#s4-rule", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.55, ease: "expo.out" }, 14.22);
+
+      window.__timelines["ep02-cinema-captions-showcase"] = tl;
+    </script>
+  </body>
+</html>

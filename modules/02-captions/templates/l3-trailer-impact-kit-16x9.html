@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>L3 好莱坞预告片 4 大高能爆点中文模板（华尔街金黄 / 某种物质纯白 / 1917镂空 / 米奇17翻牌）</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Lantinghei SC";
+        src: local("Lantinghei SC Heavy"), local("Lantinghei SC"), local("PingFang SC Semibold"), local("Hiragino Sans GB W6");
+        font-weight: 700 900;
+      }
+      @font-face {
+        font-family: "Songti SC";
+        src: local("Songti SC"), local("STSongti-SC-Regular"), local("STSong");
+        font-weight: 400 600;
+      }
+      @font-face {
+        font-family: "SF Mono";
+        src: local("SFMono-Regular"), local("SF Mono"), local("Menlo-Regular"), local("Menlo");
+        font-weight: 400 600;
+      }
+      @font-face {
+        font-family: "SF Mono";
+        src: local("SFMono-Bold"), local("Menlo-Bold"), local("Menlo");
+        font-weight: 700 800;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #060608;
+        color: #f5f2eb;
+        font-family: "Lantinghei SC", sans-serif;
+        overflow: hidden;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #060608;
+      }
+
+      .scenes-track {
+        position: absolute;
+        inset: 0;
+      }
+
+      .clip {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+
+      .film-grain {
+        position: absolute;
+        inset: 0;
+        opacity: 0.028;
+        pointer-events: none;
+        z-index: 40;
+      }
+
+      /* ================================================================
+         SCENE 1 (0.0s - 4.0s)｜#01 华尔街之狼：纯金黄底 × 极粗黑字零帧硬切爆冲
+         ================================================================ */
+      .s1-yellow {
+        position: absolute;
+        inset: 0;
+        background: #ffc400;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .s1-beat {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        opacity: 0;
+      }
+
+      .s1-giant {
+        font-family: "Lantinghei SC", sans-serif;
+        font-weight: 900;
+        font-size: 320px;
+        line-height: 0.96;
+        letter-spacing: 0.04em;
+        color: #0b0b0c;
+      }
+
+      .s1-mid {
+        font-family: "Lantinghei SC", sans-serif;
+        font-weight: 900;
+        font-size: 168px;
+        line-height: 1.04;
+        letter-spacing: 0.08em;
+        color: #0b0b0c;
+      }
+
+      .s1-kicker {
+        font-family: "SF Mono", monospace;
+        font-weight: 700;
+        font-size: 28px;
+        letter-spacing: 0.24em;
+        color: #0b0b0c;
+        margin-bottom: 24px;
+      }
+
+      /* ================================================================
+         SCENE 2 (4.0s - 8.0s)｜#28 某种物质：刺眼纯白反色 × 满屏压缩工业黑字硬切
+         ================================================================ */
+      .s2-white {
+        position: absolute;
+        inset: 0;
+        background: #f5f5f2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0 72px;
+      }
+
+      .s2-eyebrow {
+        font-family: "SF Mono", monospace;
+        font-weight: 700;
+        font-size: 28px;
+        letter-spacing: 0.22em;
+        color: #101012;
+        margin-bottom: 18px;
+        opacity: 0;
+      }
+
+      .s2-compressed-wrap {
+        transform: scaleX(0.76);
+        transform-origin: center center;
+        opacity: 0;
+      }
+
+      .s2-brutal {
+        font-family: "Lantinghei SC", sans-serif;
+        font-weight: 900;
+        font-size: 310px;
+        line-height: 0.92;
+        letter-spacing: -0.02em;
+        color: #0d0d0f;
+        white-space: nowrap;
+      }
+
+      /* ================================================================
+         SCENE 3 (8.0s - 12.0s)｜#39 1917：实景流动光影直接嵌进巨型几何汉字镂空
+         ================================================================ */
+      .s3-black {
+        position: absolute;
+        inset: 0;
+        background: #040506;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-bottom: 48px;
+      }
+
+      .s3-knockout-text {
+        font-family: "Lantinghei SC", sans-serif;
+        font-weight: 900;
+        font-size: 236px;
+        line-height: 1.04;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        color: transparent;
+        -webkit-background-clip: text;
+        background-clip: text;
+        /* 实战中直接将 url(...) 替换为实拍照片或用 SVG <mask> 裁切 <video> */
+        background-image:
+          radial-gradient(ellipse 68% 60% at 32% 42%, #d4dec9 0%, #7d8f78 36%, #3c483d 68%, #18201b 100%),
+          linear-gradient(115deg, #273228 0%, #8ea085 45%, #c9d2bd 55%, #2b352c 100%);
+        background-size: 160% 160%;
+        background-position: 20% 50%;
+        opacity: 0;
+      }
+
+      .s3-sub {
+        margin-top: 30px;
+        font-family: "Songti SC", serif;
+        font-weight: 500;
+        font-size: 46px;
+        letter-spacing: 0.24em;
+        padding-left: 0.24em;
+        color: #eef1ea;
+        opacity: 0;
+      }
+
+      /* ================================================================
+         SCENE 4 (12.0s - 16.0s)｜#25 米奇17：科幻黑色喜剧 · 机场机械翻牌灯箱矩阵
+         ================================================================ */
+      .s4-dark {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 80% 72% at 50% 50%, #111318 0%, #050608 78%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        perspective: 1200px;
+      }
+
+      .s4-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 196px);
+        grid-template-rows: repeat(2, 212px);
+        gap: 18px;
+      }
+
+      .flap-cell {
+        position: relative;
+        background: linear-gradient(180deg, #16181e 0%, #0f1116 49%, #0a0b0f 51%, #14171d 100%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.06),
+          0 16px 36px rgba(0, 0, 0, 0.72);
+        overflow: hidden;
+        transform-style: preserve-3d;
+      }
+
+      /* 机械翻牌水平中缝 */
+      .flap-cell::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 2px;
+        background: rgba(0, 0, 0, 0.78);
+        z-index: 4;
+      }
+
+      .flap-cell.lit {
+        background: linear-gradient(180deg, #1e222b 0%, #161921 49%, #101218 51%, #1c2029 100%);
+        border-color: rgba(235, 240, 250, 0.18);
+      }
+
+      .flap-glyph {
+        font-family: "Lantinghei SC", sans-serif;
+        font-weight: 800;
+        font-size: 112px;
+        color: #f3f6fb;
+        text-shadow: 0 0 22px rgba(220, 232, 255, 0.28);
+        opacity: 0;
+      }
+
+      .flap-glyph.num {
+        font-family: "SF Mono", monospace;
+        font-weight: 700;
+        font-size: 120px;
+      }
+
+      .s4-caption {
+        margin-top: 52px;
+        font-family: "Songti SC", serif;
+        font-weight: 500;
+        font-size: 42px;
+        letter-spacing: 0.1em;
+        color: #eef1f6;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="l3-trailer-impact-kit" data-start="0" data-width="1920" data-height="1080" data-duration="16">
+      <div class="scenes-track" data-track-id="trailer-impact">
+        <!-- SCENE 1: #01 华尔街之狼纯金黄底硬切爆冲 -->
+        <section id="scene-1" class="clip" data-start="0" data-duration="4">
+          <div class="s1-yellow">
+            <div class="s1-beat" id="s1-b1">
+              <div class="s1-giant">更多</div>
+            </div>
+            <div class="s1-beat" id="s1-b2">
+              <div class="s1-kicker">WALL STREET RULE</div>
+              <div class="s1-mid">永远不够</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 2: #28 某种物质刺眼纯白反色满屏压缩黑字 -->
+        <section id="scene-2" class="clip" data-start="4" data-duration="4">
+          <div class="s2-white">
+            <div class="s2-eyebrow" id="s2-eye">NO GOING BACK</div>
+            <div class="s2-compressed-wrap" id="s2-wrap">
+              <div class="s2-brutal">彻底重构</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 3: #39 1917 实景流动光影嵌进巨型汉字镂空 -->
+        <section id="scene-3" class="clip" data-start="8" data-duration="4">
+          <div class="s3-black">
+            <div class="s3-knockout-text" id="s3-ko">时间就是敌人</div>
+            <div class="s3-sub" id="s3-sub">一场与秒针赛跑的底层换代</div>
+          </div>
+        </section>
+
+        <!-- SCENE 4: #25 米奇17 机场机械翻牌灯箱矩阵 -->
+        <section id="scene-4" class="clip" data-start="12" data-duration="4">
+          <div class="s4-dark">
+            <div class="s4-grid">
+              <div class="flap-cell"></div>
+              <div class="flap-cell"></div>
+              <div class="flap-cell"></div>
+              <div class="flap-cell lit" id="f-1"><span class="flap-glyph" id="g-1">样</span></div>
+              <div class="flap-cell lit" id="f-2"><span class="flap-glyph" id="g-2">本</span></div>
+
+              <div class="flap-cell"></div>
+              <div class="flap-cell"></div>
+              <div class="flap-cell lit" id="f-3"><span class="flap-glyph num" id="g-3">1</span></div>
+              <div class="flap-cell lit" id="f-4"><span class="flap-glyph num" id="g-4">7</span></div>
+              <div class="flap-cell lit" id="f-5"><span class="flap-glyph" id="g-5">号</span></div>
+            </div>
+            <div class="s4-caption" id="s4-cap">每一次迭代  都在前一次的废墟上重写规则</div>
+          </div>
+        </section>
+      </div>
+
+      <svg class="film-grain" width="100%" height="100%">
+        <filter id="trailerImpactGrain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#trailerImpactGrain)" />
+      </svg>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // ============ SCENE 1: #01 华尔街之狼（0帧硬切两连砸停） ============
+      tl.set("#s1-b1", { opacity: 1 }, 0);
+      tl.fromTo("#s1-b1", { scale: 1.05 }, { scale: 1.0, duration: 0.24, ease: "power3.out" }, 0);
+      tl.set("#s1-b1", { opacity: 0 }, 1.75);
+      tl.set("#s1-b2", { opacity: 1 }, 1.75);
+      tl.fromTo("#s1-b2", { scale: 1.04 }, { scale: 1.0, duration: 0.22, ease: "power3.out" }, 1.75);
+
+      // ============ SCENE 2: #28 某种物质（刺眼纯白 0 帧硬切反色压迫） ============
+      tl.set("#s2-wrap", { opacity: 1 }, 4.0);
+      tl.fromTo("#s2-wrap", { scale: 1.06 }, { scale: 1.0, duration: 0.28, ease: "expo.out" }, 4.0);
+      tl.fromTo("#s2-eye", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 4.25);
+
+      // ============ SCENE 3: #39 1917（实景光影在巨字内部流动推进） ============
+      tl.fromTo(
+        "#s3-ko",
+        { opacity: 0, scale: 0.94, backgroundPosition: "12% 50%" },
+        { opacity: 1, scale: 1.02, backgroundPosition: "88% 50%", duration: 3.6, ease: "power1.out" },
+        8.08
+      );
+      tl.fromTo("#s3-sub", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 8.65);
+
+      // ============ SCENE 4: #25 米奇17（机械翻牌逐格翻转落定） ============
+      [
+        ["#f-1", "#g-1", 12.16],
+        ["#f-2", "#g-2", 12.30],
+        ["#f-3", "#g-3", 12.48],
+        ["#f-4", "#g-4", 12.62],
+        ["#f-5", "#g-5", 12.76],
+      ].forEach(([cell, glyph, t]) => {
+        tl.fromTo(cell, { rotationX: -78 }, { rotationX: 0, duration: 0.32, ease: "power3.out" }, t);
+        tl.fromTo(glyph, { opacity: 0 }, { opacity: 1, duration: 0.16, ease: "power1.out" }, t + 0.06);
+      });
+      tl.fromTo("#s4-cap", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 13.05);
+
+      window.__timelines["l3-trailer-impact-kit"] = tl;
+    </script>
+  </body>
+</html>

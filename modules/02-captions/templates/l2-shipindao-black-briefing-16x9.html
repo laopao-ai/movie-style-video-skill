@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>L2 食贫道冷峻黑场精读 3 连系统（文献划重点 / 红白数据定调 / 纯黑竖排金句 + 底部并行 L1）</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Songti SC";
+        src: local("Songti SC Light"), local("STSongti-SC-Light");
+        font-weight: 300;
+      }
+      @font-face {
+        font-family: "Songti SC";
+        src: local("Songti SC"), local("STSongti-SC-Regular"), local("STSong");
+        font-weight: 400 600;
+      }
+      @font-face {
+        font-family: "Songti SC";
+        src: local("Songti SC Black"), local("STSongti-SC-Black"), local("Songti SC Bold");
+        font-weight: 700 900;
+      }
+      @font-face {
+        font-family: "SF Mono";
+        src: local("SFMono-Regular"), local("SF Mono"), local("Menlo-Regular"), local("Menlo");
+        font-weight: 400 600;
+      }
+      @font-face {
+        font-family: "SF Mono";
+        src: local("SFMono-Bold"), local("Menlo-Bold"), local("Menlo");
+        font-weight: 700 800;
+      }
+
+      :root {
+        --bg-black: #050506;
+        --ink-white: #f4f1ea;
+        --ink-muted: #a6a198;
+        --vermilion: #c4362c; /* 硬核科普/危机警告点缀色 */
+        --warm-gold: #d4a84f; /* 历史导语备选点缀色 */
+        --highlight-yellow: rgba(246, 206, 46, 0.56);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--bg-black);
+        color: var(--ink-white);
+        font-family: "Songti SC", serif;
+        overflow: hidden;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--bg-black);
+        overflow: hidden;
+      }
+
+      .scenes-track {
+        position: absolute;
+        inset: 0;
+      }
+
+      .clip {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+
+      /* 确定性极微电影颗粒（纯黑画布不发死） */
+      .film-grain {
+        position: absolute;
+        inset: 0;
+        opacity: 0.028;
+        pointer-events: none;
+        z-index: 40;
+      }
+
+      /* 底部同步推进的 L1 食贫道口播底字幕（黑场卡期间绝不移位、零框零弹跳） */
+      .l1-band {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 76px;
+        z-index: 25;
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .l1-line {
+        font-family: "Songti SC", serif;
+        font-weight: 500;
+        font-size: 44px;
+        line-height: 1.32;
+        letter-spacing: 0.08em;
+        color: #f5f2eb;
+        white-space: pre;
+        opacity: 0;
+      }
+
+      /* ================================================================
+         SCENE 1 (0.0s - 4.0s)｜分屏文献荧光黄划重点 + 纯黑右列精读（对标《金三角》）
+         ================================================================ */
+      .s1-stage {
+        position: absolute;
+        inset: 0;
+        padding: 112px 168px 200px 168px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 112px;
+      }
+
+      /* 左侧真实文献原件卡片（可替换为真实财报/论文截图 <img>） */
+      .s1-doc-card {
+        position: relative;
+        width: 560px;
+        height: 700px;
+        background: #f5f2ea;
+        color: #262522;
+        padding: 54px 52px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+        opacity: 0;
+        overflow: hidden;
+      }
+
+      .s1-doc-kicker {
+        font-family: "SF Mono", monospace;
+        font-weight: 400;
+        font-size: 13px;
+        letter-spacing: 0.16em;
+        color: #56534b;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+      }
+
+      .s1-doc-title {
+        font-family: "Songti SC", serif;
+        font-weight: 700;
+        font-size: 24px;
+        line-height: 1.45;
+        color: #171614;
+        padding-bottom: 18px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid rgba(23, 22, 20, 0.18);
+      }
+
+      .s1-doc-para {
+        font-family: "Songti SC", serif;
+        font-weight: 400;
+        font-size: 18px;
+        line-height: 1.95;
+        color: #36342f;
+        margin: 0 0 18px 0;
+      }
+
+      .hl-wrap {
+        position: relative;
+        display: inline-block;
+        isolation: isolate;
+        z-index: 1;
+        margin: 2px 0;
+      }
+
+      .hl-text {
+        position: relative;
+        z-index: 2;
+      }
+
+      .hl-bar {
+        position: absolute;
+        left: -4px;
+        right: -4px;
+        top: 2px;
+        bottom: 2px;
+        background: var(--highlight-yellow);
+        z-index: 1;
+        transform-origin: left center;
+        transform: scaleX(0);
+      }
+
+      .s1-doc-footnote {
+        position: absolute;
+        left: 52px;
+        right: 52px;
+        bottom: 38px;
+        font-family: "SF Mono", monospace;
+        font-weight: 400;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        color: #59564e;
+        border-top: 1px solid rgba(23, 22, 20, 0.14);
+        padding-top: 14px;
+      }
+
+      /* 右侧纯黑精读摘要 */
+      .s1-summary {
+        width: 780px;
+        display: flex;
+        flex-direction: column;
+        gap: 26px;
+      }
+
+      .s1-summary-line {
+        font-family: "Songti SC", serif;
+        font-weight: 400;
+        font-size: 36px;
+        line-height: 1.82;
+        letter-spacing: 0.04em;
+        color: #ebe7de;
+        opacity: 0;
+      }
+
+      .s1-summary-line strong {
+        font-weight: 700;
+        color: #ffffff;
+      }
+
+      /* ================================================================
+         SCENE 2 (4.0s - 8.0s)｜黑场红白概念科普 & 核心数据定调（对标《福岛》1000 微西弗）
+         ================================================================ */
+      .s2-stage {
+        position: absolute;
+        inset: 0;
+        padding: 0 180px 110px 180px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .s2-lead {
+        font-family: "Songti SC", serif;
+        font-weight: 500;
+        font-size: 34px;
+        line-height: 1.5;
+        letter-spacing: 0.06em;
+        color: #f4f1ea;
+        margin-bottom: 28px;
+        opacity: 0;
+      }
+
+      .s2-sub {
+        font-family: "Songti SC", serif;
+        font-weight: 500;
+        font-size: 30px;
+        line-height: 1.5;
+        letter-spacing: 0.08em;
+        color: var(--vermilion);
+        margin-bottom: 42px;
+        opacity: 0;
+      }
+
+      .s2-metric-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 44px;
+      }
+
+      .s2-rule {
+        width: 118px;
+        height: 2px;
+        background: var(--vermilion);
+        opacity: 0.88;
+        transform: scaleX(0);
+      }
+
+      .s2-rule.left {
+        transform-origin: right center;
+      }
+
+      .s2-rule.right {
+        transform-origin: left center;
+      }
+
+      .s2-metric {
+        font-family: "Songti SC", serif;
+        font-weight: 700;
+        font-size: 86px;
+        line-height: 1.1;
+        letter-spacing: 0.06em;
+        color: var(--vermilion);
+        font-variant-numeric: tabular-nums;
+        opacity: 0;
+      }
+
+      .s2-note {
+        margin-top: 44px;
+        font-family: "Songti SC", serif;
+        font-weight: 400;
+        font-size: 24px;
+        letter-spacing: 0.08em;
+        color: var(--ink-muted);
+        opacity: 0;
+      }
+
+      /* ================================================================
+         SCENE 3 (8.0s - 12.0s)｜纯黑竖排诗意金句卡（对标《攀枝花》）
+         铁律：严禁 writing-mode: vertical-rl，全部采用 flex-direction: column 逐字排版
+         ================================================================ */
+      .s3-stage {
+        position: absolute;
+        inset: 0;
+        padding-bottom: 118px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .s3-vertical-group {
+        display: flex;
+        flex-direction: row-reverse; /* 中文传统从右向左阅读列序 */
+        align-items: flex-start;
+        gap: 42px;
+      }
+
+      .v-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        font-family: "Songti SC", serif;
+        font-weight: 500;
+        font-size: 38px;
+        line-height: 1.15;
+        color: #f4f1ea;
+        opacity: 0;
+      }
+
+      .v-col.citation {
+        margin-right: 16px;
+        padding-top: 132px;
+        font-weight: 400;
+        font-size: 24px;
+        gap: 8px;
+        color: #8f8b83;
+      }
+
+      .v-ch {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="l2-shipindao-black-briefing" data-start="0" data-width="1920" data-height="1080" data-duration="12">
+      <div class="scenes-track" data-track-id="briefing-scenes">
+        <!-- SCENE 1: 0.0s - 4.0s｜分屏文献荧光黄划重点 -->
+        <section id="scene-1" class="clip" data-start="0" data-duration="4">
+          <div class="s1-stage">
+            <article class="s1-doc-card" id="s1-doc">
+              <div class="s1-doc-kicker" data-layout-ignore>ANNUAL FILING · FORM 10-K · EXCERPT</div>
+              <div class="s1-doc-title" data-layout-ignore>全球云端基础设施资本开支附注（2026 年度披露）</div>
+              <p class="s1-doc-para" data-layout-ignore>
+                本财年内，核心数据中心与专用加速集群的资本投入持续攀升。管理层在第三季度电话会中明确重申：
+              </p>
+              <p class="s1-doc-para" data-layout-ignore>
+                <span class="hl-wrap"><span class="hl-bar" id="hl-1"></span><span class="hl-text">“宁可提前承担阶段性算力过剩的折旧压力，</span></span><br />
+                <span class="hl-wrap"><span class="hl-bar" id="hl-2"></span><span class="hl-text">也绝不承担错过基础设施窗口的战略风险。”</span></span>
+              </p>
+              <p class="s1-doc-para" data-layout-ignore>
+                按当前已签署的电力与机柜采购承诺测算：<br />
+                <span class="hl-wrap"><span class="hl-bar" id="hl-3"></span><span class="hl-text">2026 四大云厂商资本开支将突破 4,250 亿美元</span></span><br />
+                其中超过 72% 直接流向推理与训练算力底座。
+              </p>
+              <div class="s1-doc-footnote" data-layout-ignore>SOURCE: PUBLIC 10-K FILINGS &amp; EARNINGS CALL TRANSCRIPTS · Q3 2026</div>
+            </article>
+
+            <div class="s1-summary">
+              <div class="s1-summary-line" id="s1-t1">
+                2026 年三季度公开财报显示，头部科技巨头在算力投入上已形成<strong>单向不可逆共识</strong>。
+              </div>
+              <div class="s1-summary-line" id="s1-t2">
+                管理层宁可承受阶段性折旧，也不愿在底层基础设施换代期掉队，<strong>全年合计投入突破 4,250 亿美元</strong>。
+              </div>
+            </div>
+          </div>
+
+          <div class="l1-band">
+            <div class="l1-line" id="s1-l1">2026 年的这场算力军备竞赛  早就写在了财报的附注里</div>
+          </div>
+        </section>
+
+        <!-- SCENE 2: 4.0s - 8.0s｜黑场红白核心数据定调卡 -->
+        <section id="scene-2" class="clip" data-start="4" data-duration="4">
+          <div class="s2-stage">
+            <div class="s2-lead" id="s2-lead">根据公开财报口径 ｜ 头部四家云厂商单年资本开支已突破</div>
+            <div class="s2-sub" id="s2-sub">超出行业过去五年平均投入强度的三倍以上</div>
+            <div class="s2-metric-row">
+              <div class="s2-rule left" id="s2-rl"></div>
+              <div class="s2-metric" id="s2-metric">4,250 亿美元</div>
+              <div class="s2-rule right" id="s2-rr"></div>
+            </div>
+            <div class="s2-note" id="s2-note">72% 直接流向算力集群与配套电力底座</div>
+          </div>
+
+          <div class="l1-band">
+            <div class="l1-line" id="s2-l1">如果按每天计算  相当于每小时烧掉将近五千万美金</div>
+          </div>
+        </section>
+
+        <!-- SCENE 3: 8.0s - 12.0s｜纯黑竖排诗意金句卡 -->
+        <section id="scene-3" class="clip" data-start="8" data-duration="4">
+          <div class="s3-stage">
+            <div class="s3-vertical-group">
+              <div class="v-col" id="v-col-1">
+                <span class="v-ch">每</span><span class="v-ch">一</span><span class="v-ch">次</span><span class="v-ch">时</span><span class="v-ch">代</span><span class="v-ch">的</span><span class="v-ch">更</span><span class="v-ch">替</span><span class="v-ch">，</span>
+              </div>
+              <div class="v-col" id="v-col-2">
+                <span class="v-ch">都</span><span class="v-ch">不</span><span class="v-ch">是</span><span class="v-ch">在</span><span class="v-ch">喧</span><span class="v-ch">嚣</span><span class="v-ch">里</span><span class="v-ch">完</span><span class="v-ch">成</span><span class="v-ch">的</span><span class="v-ch">，</span>
+              </div>
+              <div class="v-col" id="v-col-3">
+                <span class="v-ch">而</span><span class="v-ch">是</span><span class="v-ch">在</span><span class="v-ch">众</span><span class="v-ch">人</span><span class="v-ch">低</span><span class="v-ch">头</span><span class="v-ch">赶</span><span class="v-ch">路</span><span class="v-ch">时</span><span class="v-ch">，</span>
+              </div>
+              <div class="v-col" id="v-col-4">
+                <span class="v-ch">悄</span><span class="v-ch">然</span><span class="v-ch">换</span><span class="v-ch">了</span><span class="v-ch">人</span><span class="v-ch">间</span><span class="v-ch">。</span>
+              </div>
+              <div class="v-col citation" id="v-col-5">
+                <span class="v-ch">｜</span><span class="v-ch">产</span><span class="v-ch">业</span><span class="v-ch">纪</span><span class="v-ch">事</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="l1-band">
+            <div class="l1-line" id="s3-l1">技术革命从来不敲门  它只在你低头时悄悄换了人间</div>
+          </div>
+        </section>
+      </div>
+
+      <svg class="film-grain" width="100%" height="100%">
+        <filter id="blackBriefingGrain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#blackBriefingGrain)" />
+      </svg>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // ============ SCENE 1 (0.0s - 4.0s) 分屏文献荧光黄划重点 ============
+      tl.fromTo("#s1-doc", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 0.12);
+      tl.fromTo("#s1-t1", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.52, ease: "power2.out" }, 0.35);
+      tl.fromTo("#hl-1", { scaleX: 0 }, { scaleX: 1, duration: 0.42, ease: "power2.out" }, 0.62);
+      tl.fromTo("#hl-2", { scaleX: 0 }, { scaleX: 1, duration: 0.46, ease: "power2.out" }, 0.96);
+      tl.fromTo("#s1-t2", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.52, ease: "power2.out" }, 1.18);
+      tl.fromTo("#hl-3", { scaleX: 0 }, { scaleX: 1, duration: 0.52, ease: "power2.out" }, 1.42);
+      tl.fromTo("#s1-l1", { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, 0.45);
+
+      // ============ SCENE 2 (4.0s - 8.0s) 红白核心数据定调卡 ============
+      tl.fromTo("#s2-lead", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.48, ease: "power2.out" }, 4.18);
+      tl.fromTo("#s2-sub", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.48, ease: "power2.out" }, 4.46);
+      tl.fromTo(
+        "#s2-metric",
+        { opacity: 0, filter: "blur(10px)", scale: 0.96 },
+        { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.72, ease: "power3.out" },
+        4.74
+      );
+      tl.fromTo("#s2-rl", { scaleX: 0 }, { scaleX: 1, duration: 0.52, ease: "expo.out" }, 4.86);
+      tl.fromTo("#s2-rr", { scaleX: 0 }, { scaleX: 1, duration: 0.52, ease: "expo.out" }, 4.86);
+      tl.fromTo("#s2-note", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 5.26);
+      tl.fromTo("#s2-l1", { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, 4.55);
+
+      // ============ SCENE 3 (8.0s - 12.0s) 纯黑竖排诗意金句卡 ============
+      ["#v-col-1", "#v-col-2", "#v-col-3", "#v-col-4", "#v-col-5"].forEach((sel, idx) => {
+        tl.fromTo(
+          sel,
+          { opacity: 0, y: 14, filter: "blur(6px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.68, ease: "power2.out" },
+          8.22 + idx * 0.22
+        );
+      });
+      tl.fromTo("#s3-l1", { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, 8.65);
+
+      window.__timelines["l2-shipindao-black-briefing"] = tl;
+    </script>
+  </body>
+</html>

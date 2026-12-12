@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>原片字幕预演</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+* { box-sizing:border-box }
+html, body { margin:0; background:transparent; overflow:hidden }
+#director { position:relative; width:%%WIDTH%%px; height:%%HEIGHT%%px; overflow:hidden }
+.cue { position:absolute; white-space:pre; text-align:center; line-height:1.22; opacity:0 }
+.L1 { letter-spacing:.04em; text-shadow:0 1px 3px #000e, 0 2px 9px #000b }
+</style>
+</head>
+<body>
+<div id="director" data-composition-id="director" data-start="0" data-width="%%WIDTH%%" data-height="%%HEIGHT%%" data-duration="%%DURATION%%"></div>
+<script>
+const cues = %%CUES%%;
+const root = document.getElementById("director");
+const timeline = gsap.timeline({paused:true});
+const unit = Math.min(%%WIDTH%%, %%HEIGHT%%) / 100;
+timeline.to({time:0}, {time:%%DURATION%%, duration:%%DURATION%%, ease:"none"}, 0);
+cues.forEach((c, i) => {
+  const e = document.createElement("div");
+  e.className = "cue " + c.tier;
+  e.id = "cue-" + i;
+  e.textContent = c.text;
+  root.appendChild(e);
+  const speech = c.tier === "L1";
+  const x = c.x ?? 50;
+  const y = c.y ?? (%%WIDTH%% < %%HEIGHT%% ? 82 : 90);
+  const size = (c.size ?? 4.2) * unit;
+  Object.assign(e.style, {
+    left:x+"%", top:y+"%", transform:"translate(-50%, -50%)",
+    color:c.ink, fontWeight:c.weight || 400, fontSize:size+"px", fontFamily:c.font || '"Songti SC","Noto Serif CJK SC",serif'
+  });
+  const room = %%WIDTH%% * Math.max(0.1, 2 * Math.min(x,100-x)/100 - .10);
+  if (speech && e.offsetWidth > room)
+    e.style.fontSize = size * room / e.offsetWidth + "px";
+  // Simple timing proof only. Implement the chosen title artwork and movement here.
+  const fade = Math.min(speech ? .075 : .16, (c.end-c.start)/4);
+  timeline.to(e,{opacity:1,duration:fade,ease:"power1.out"}, c.start);
+  timeline.to(e,{opacity:0,duration:fade,ease:"power1.in"}, c.end-fade);
+});
+window.__timelines = window.__timelines || {};
+window.__timelines.director = timeline;
+</script>
+</body>
+</html>

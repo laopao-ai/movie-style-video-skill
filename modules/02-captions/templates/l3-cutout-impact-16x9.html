@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>L3 人物前景抠像中轴分离巨字爆冲模板</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Lantinghei SC";
+        src: local("Lantinghei SC Heavy"), local("Lantinghei SC"), local("Hiragino Sans GB W6");
+        font-weight: 800 900;
+      }
+      @font-face {
+        font-family: "Songti SC";
+        src: local("Songti SC"), local("STSongti-SC-Regular");
+        font-weight: 400 500;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #0b0d12;
+        overflow: hidden;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0b0d12;
+      }
+      .layer-bg,
+      .layer-fg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .layer-bg {
+        z-index: 1;
+        filter: contrast(1.06) saturate(0.92);
+      }
+      .scrim {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        background: radial-gradient(ellipse 90% 80% at 50% 44%, rgba(10, 12, 18, 0.14) 0%, rgba(8, 10, 16, 0.62) 100%);
+      }
+      /* 人物背后中轴分离巨字：通过 --head-gap 自动避让人头核心区，绝不挡核心笔画 */
+      .giant-split-wrap {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 320px; /* 由 scripts/subject_cutout.swift --json 输出的 recommendedSplitGapPx 填入 */
+        padding-bottom: 56px;
+        pointer-events: none;
+      }
+      .giant-half {
+        font-family: "Lantinghei SC", sans-serif;
+        font-weight: 900;
+        font-size: 296px;
+        line-height: 0.94;
+        letter-spacing: -0.02em;
+        color: #f4f1ea;
+        text-shadow: 0 12px 42px rgba(0, 0, 0, 0.42);
+        opacity: 0;
+      }
+      .giant-half.accent {
+        color: #e63946;
+      }
+      .layer-fg {
+        z-index: 4;
+        pointer-events: none;
+      }
+      .micro-tag {
+        position: absolute;
+        top: 64px;
+        left: 84px;
+        z-index: 6;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        opacity: 0;
+      }
+      .micro-dot {
+        width: 8px;
+        height: 8px;
+        background: #e63946;
+      }
+      .micro-text {
+        font-family: "Lantinghei SC", sans-serif;
+        font-size: 16px;
+        letter-spacing: 0.28em;
+        color: rgba(244, 241, 234, 0.84);
+      }
+      .l1-caption {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 76px;
+        z-index: 7;
+        text-align: center;
+        font-family: "Songti SC", serif;
+        font-weight: 500;
+        font-size: 46px;
+        letter-spacing: 0.08em;
+        color: #f7f5f0;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="l3-cutout-impact" data-start="0" data-width="1920" data-height="1080" data-duration="4.5">
+      <!-- 替换为你的实拍底图与 subject_cutout.swift 生成的透明前景 PNG -->
+      <img id="bg-img" class="layer-bg" src="assets/speaker_bg.jpg" alt="" />
+      <div class="scrim"></div>
+
+      <div class="giant-split-wrap" id="split-wrap">
+        <div class="giant-half" id="word-left">彻底</div>
+        <div class="giant-half accent" id="word-right">洗牌</div>
+      </div>
+
+      <img id="fg-img" class="layer-fg" src="assets/speaker_fg.png" alt="" />
+      <div class="l1-caption" id="l1-cap">这一轮技术更迭  正在把旧规则彻底洗牌</div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // 3 层真电影景深视差（背景慢推 / 背后巨字中速扩张 / 人物前景微速推进）
+      tl.fromTo("#bg-img", { scale: 1.0 }, { scale: 1.04, duration: 4.5, ease: "none" }, 0);
+      tl.fromTo("#fg-img", { scale: 1.0 }, { scale: 1.065, duration: 4.5, ease: "none" }, 0);
+
+      // 0.35s 干净利落向两侧爆发分离（零廉价弹跳，画面极致纯净无多余角标）
+      tl.fromTo("#word-left", { opacity: 0, x: 90, scale: 0.92 }, { opacity: 1, x: 0, scale: 1.0, duration: 0.42, ease: "expo.out" }, 0.35);
+      tl.fromTo("#word-right", { opacity: 0, x: -90, scale: 0.92 }, { opacity: 1, x: 0, scale: 1.0, duration: 0.42, ease: "expo.out" }, 0.43);
+      tl.fromTo("#l1-cap", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, 0.8);
+
+      window.__timelines["l3-cutout-impact"] = tl;
+    </script>
+  </body>
+</html>

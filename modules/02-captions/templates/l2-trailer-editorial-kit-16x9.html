@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>L2 好莱坞预告片 4 大高定秩序中文模板（壮志凌云倒计时 / 气垫红白人名标 / 仲夏夜白昼衬线 / 犬之岛朱红嵌框）</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Songti SC";
+        src: local("Songti SC Light"), local("STSongti-SC-Light");
+        font-weight: 300;
+      }
+      @font-face {
+        font-family: "Songti SC";
+        src: local("Songti SC"), local("STSongti-SC-Regular"), local("STSong");
+        font-weight: 400 600;
+      }
+      @font-face {
+        font-family: "Songti SC";
+        src: local("Songti SC Black"), local("STSongti-SC-Black"), local("Songti SC Bold");
+        font-weight: 700 900;
+      }
+      @font-face {
+        font-family: "Lantinghei SC";
+        src: local("Lantinghei SC Heavy"), local("Lantinghei SC"), local("PingFang SC Semibold"), local("Hiragino Sans GB W6");
+        font-weight: 700 900;
+      }
+      @font-face {
+        font-family: "SF Mono";
+        src: local("SFMono-Regular"), local("SF Mono"), local("Menlo-Regular"), local("Menlo");
+        font-weight: 400 600;
+      }
+      @font-face {
+        font-family: "SF Mono";
+        src: local("SFMono-Bold"), local("Menlo-Bold"), local("Menlo");
+        font-weight: 700 800;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #060709;
+        color: #f4f2ec;
+        font-family: "Songti SC", serif;
+        overflow: hidden;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .scenes-track {
+        position: absolute;
+        inset: 0;
+      }
+
+      .clip {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+
+      .film-grain {
+        position: absolute;
+        inset: 0;
+        opacity: 0.025;
+        pointer-events: none;
+        z-index: 40;
+      }
+
+      /* ================================================================
+         SCENE 1 (0.0s - 4.0s)｜#15 壮志凌云2：军工精密倒计时 HUD 黑场卡
+         ================================================================ */
+      .s1-hud {
+        position: absolute;
+        inset: 0;
+        background: #050708;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 180px 80px 180px;
+      }
+
+      .s1-kicker {
+        font-family: "SF Mono", monospace;
+        font-weight: 400;
+        font-size: 30px;
+        letter-spacing: 0.24em;
+        color: #c8dfd1;
+        margin-bottom: 24px;
+        opacity: 0;
+      }
+
+      .s1-clock-row {
+        display: flex;
+        align-items: center;
+        gap: 38px;
+        opacity: 0;
+      }
+
+      .s1-hash-bar {
+        width: 24px;
+        height: 138px;
+        background: repeating-linear-gradient(
+          -45deg,
+          #d7efe0 0px,
+          #d7efe0 4px,
+          transparent 4px,
+          transparent 11px
+        );
+      }
+
+      .s1-clock {
+        font-family: "SF Mono", monospace;
+        font-weight: 400;
+        font-size: 162px;
+        line-height: 1;
+        letter-spacing: 0.06em;
+        color: #ecfaf1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .s1-cn-label {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 96px;
+        text-align: center;
+        font-family: "Songti SC", serif;
+        font-weight: 500;
+        font-size: 44px;
+        letter-spacing: 0.14em;
+        color: #e6efe9;
+        opacity: 0;
+      }
+
+      /* ================================================================
+         SCENE 2 (4.0s - 8.0s)｜#53 气垫传奇：80s 实拍人物底端红白双色人名标
+         ================================================================ */
+      .s2-plate {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        /* 演示用胶片感暖暗室内渐变，实战直接替换为人物实拍视频或 transparent */
+        background:
+          radial-gradient(ellipse 640px 720px at 66% 48%, rgba(164, 134, 96, 0.34) 0%, rgba(44, 38, 34, 0.22) 52%, rgba(12, 13, 16, 0) 76%),
+          linear-gradient(120deg, #1b1f22 0%, #2a2621 48%, #15171a 100%);
+      }
+
+      .s2-scrim {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: linear-gradient(180deg, rgba(8, 9, 12, 0.14) 0%, rgba(8, 9, 12, 0.08) 54%, rgba(6, 7, 10, 0.78) 100%);
+      }
+
+      .s2-name-lockup {
+        position: absolute;
+        left: 118px;
+        bottom: 158px;
+        z-index: 8;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .s2-role {
+        font-family: "SF Mono", monospace;
+        font-weight: 400;
+        font-size: 28px;
+        letter-spacing: 0.24em;
+        color: #e2dfd8;
+        opacity: 0;
+      }
+
+      .s2-name-row {
+        display: flex;
+        align-items: baseline;
+        gap: 24px;
+        transform: skewX(-9deg);
+        opacity: 0;
+      }
+
+      .s2-first {
+        font-family: "Lantinghei SC", sans-serif;
+        font-weight: 900;
+        font-size: 112px;
+        line-height: 1.02;
+        color: #e03131;
+        text-shadow: 0 6px 24px rgba(0, 0, 0, 0.52);
+      }
+
+      .s2-last {
+        font-family: "Lantinghei SC", sans-serif;
+        font-weight: 900;
+        font-size: 112px;
+        line-height: 1.02;
+        color: #f7f5f0;
+        text-shadow: 0 6px 24px rgba(0, 0, 0, 0.56);
+      }
+
+      /* ================================================================
+         SCENE 3 (8.0s - 12.0s)｜#29 仲夏夜惊魂：白昼奶白日光底 × 古典极细黑衬线
+         ================================================================ */
+      .s3-daylight {
+        position: absolute;
+        inset: 0;
+        background: #f2f0e8;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .s3-pre {
+        font-family: "Songti SC", serif;
+        font-weight: 400;
+        font-size: 32px;
+        letter-spacing: 0.26em;
+        padding-left: 0.26em;
+        color: #363530;
+        margin-bottom: 24px;
+        opacity: 0;
+      }
+
+      .s3-title {
+        font-family: "Songti SC", serif;
+        font-weight: 400;
+        font-size: 112px;
+        line-height: 1.1;
+        letter-spacing: 0.28em;
+        padding-left: 0.28em;
+        color: #161614;
+        opacity: 0;
+      }
+
+      /* ================================================================
+         SCENE 4 (12.0s - 16.0s)｜#48 犬之岛：纯白底 × 朱红大汉字中嵌黑框明黄双语标
+         ================================================================ */
+      .s4-paper {
+        position: absolute;
+        inset: 0;
+        background: #f8f7f3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .s4-badge-stage {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .s4-giant-kanji {
+        font-family: "Lantinghei SC", sans-serif;
+        font-weight: 900;
+        font-size: 620px;
+        line-height: 0.92;
+        color: #d62820;
+        user-select: none;
+        opacity: 0;
+      }
+
+      .s4-black-bar {
+        position: absolute;
+        background: #0d0d0f;
+        padding: 20px 58px;
+        transform: translateY(-10px);
+        opacity: 0;
+      }
+
+      .s4-bar-text {
+        font-family: "Lantinghei SC", sans-serif;
+        font-weight: 800;
+        font-size: 74px;
+        line-height: 1;
+        letter-spacing: 0.14em;
+        padding-left: 0.14em;
+        color: #f5c518;
+        white-space: nowrap;
+      }
+
+      .s4-foot {
+        position: absolute;
+        bottom: 84px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-family: "Songti SC", serif;
+        font-weight: 500;
+        font-size: 40px;
+        letter-spacing: 0.18em;
+        color: #1c1b18;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="l2-trailer-editorial-kit" data-start="0" data-width="1920" data-height="1080" data-duration="16">
+      <div class="scenes-track" data-track-id="trailer-editorial">
+        <!-- SCENE 1: #15 壮志凌云2 军工精密倒计时 HUD -->
+        <section id="scene-1" class="clip" data-start="0" data-duration="4">
+          <div class="s1-hud">
+            <div class="s1-kicker" id="s1-kicker">TIME ON TARGET</div>
+            <div class="s1-clock-row" id="s1-row">
+              <div class="s1-hash-bar"></div>
+              <div class="s1-clock" id="s1-clock">-00:04:00</div>
+            </div>
+            <div class="s1-cn-label" id="s1-cn">距离关键拐点倒计时</div>
+          </div>
+        </section>
+
+        <!-- SCENE 2: #53 气垫传奇 80s 实拍底端红白双色人名标 -->
+        <section id="scene-2" class="clip" data-start="4" data-duration="4">
+          <div class="s2-plate"></div>
+          <div class="s2-scrim"></div>
+          <div class="s2-name-lockup">
+            <div class="s2-role" id="s2-role">FOUNDER &amp; CHIEF ARCHITECT</div>
+            <div class="s2-name-row" id="s2-name">
+              <span class="s2-first" data-layout-allow-occlusion>林</span>
+              <span class="s2-last" data-layout-allow-occlusion>致远</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 3: #29 仲夏夜惊魂 白昼奶白日光底古典细衬线 -->
+        <section id="scene-3" class="clip" data-start="8" data-duration="4">
+          <div class="s3-daylight">
+            <div class="s3-pre" id="s3-pre">第三章 · 盛夏之光</div>
+            <div class="s3-title" id="s3-title">万物静默如谜</div>
+          </div>
+        </section>
+
+        <!-- SCENE 4: #48 犬之岛 纯白朱红大汉字中嵌黑框双语标 -->
+        <section id="scene-4" class="clip" data-start="12" data-duration="4">
+          <div class="s4-paper">
+            <div class="s4-badge-stage">
+              <div class="s4-giant-kanji" id="s4-kanji" data-layout-allow-occlusion>城</div>
+              <div class="s4-black-bar" id="s4-bar">
+                <div class="s4-bar-text">CITY · 2026</div>
+              </div>
+            </div>
+            <div class="s4-foot" id="s4-foot">一座正在被算法重写的超级都会</div>
+          </div>
+        </section>
+      </div>
+
+      <svg class="film-grain" width="100%" height="100%">
+        <filter id="trailerEditGrain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.80" numOctaves="3" stitchTiles="stitch" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#trailerEditGrain)" />
+      </svg>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // ============ SCENE 1: #15 壮志凌云2 确定性毫秒倒计时 ============
+      const clockEl = document.getElementById("s1-clock");
+      const clockState = { rem: 4.0 };
+      tl.set("#s1-kicker", { opacity: 1 }, 0);
+      tl.set("#s1-row", { opacity: 1 }, 0);
+      tl.to(
+        clockState,
+        {
+          rem: 0.05,
+          duration: 3.95,
+          ease: "none",
+          onUpdate: () => {
+            const v = Math.max(0, clockState.rem);
+            const secs = Math.floor(v);
+            const cs = Math.floor((v - secs) * 100);
+            clockEl.textContent = `-00:${String(secs).padStart(2, "0")}:${String(cs).padStart(2, "0")}`;
+          },
+        },
+        0
+      );
+      tl.fromTo("#s1-cn", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.28);
+
+      // ============ SCENE 2: #53 气垫传奇 80s 底端红白人名标 ============
+      tl.fromTo("#s2-role", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.42, ease: "power3.out" }, 4.2);
+      tl.fromTo("#s2-name", { opacity: 0, x: -38 }, { opacity: 1, x: 0, duration: 0.48, ease: "expo.out" }, 4.32);
+
+      // ============ SCENE 3: #29 仲夏夜惊魂 白昼极静显影 ============
+      tl.fromTo("#s3-pre", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.72, ease: "power2.out" }, 8.15);
+      tl.fromTo(
+        "#s3-title",
+        { opacity: 0, filter: "blur(6px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.95, ease: "power2.out" },
+        8.32
+      );
+
+      // ============ SCENE 4: #48 犬之岛 朱红巨字嵌黑框双语 ============
+      tl.fromTo("#s4-kanji", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1.0, duration: 0.48, ease: "expo.out" }, 12.1);
+      tl.fromTo("#s4-bar", { opacity: 0, scaleX: 0.85 }, { opacity: 1, scaleX: 1.0, duration: 0.36, ease: "expo.out" }, 12.38);
+      tl.fromTo("#s4-foot", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 12.68);
+
+      window.__timelines["l2-trailer-editorial-kit"] = tl;
+    </script>
+  </body>
+</html>

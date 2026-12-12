@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>L2 食贫道现代空间排版 3 连系统（超宽裂变地标 / 超高窄体天际线光显 / 暗部负空间无框直出）</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Songti SC";
+        src: local("Songti SC Light"), local("STSongti-SC-Light");
+        font-weight: 300;
+      }
+      @font-face {
+        font-family: "Songti SC";
+        src: local("Songti SC"), local("STSongti-SC-Regular"), local("STSong");
+        font-weight: 400 600;
+      }
+      @font-face {
+        font-family: "Songti SC";
+        src: local("Songti SC Black"), local("STSongti-SC-Black"), local("Songti SC Bold");
+        font-weight: 700 900;
+      }
+      @font-face {
+        font-family: "Lantinghei SC";
+        src: local("Lantinghei SC Heavy"), local("Lantinghei SC"), local("PingFang SC Semibold"), local("Hiragino Sans GB W6");
+        font-weight: 700 900;
+      }
+      @font-face {
+        font-family: "DIN Condensed";
+        src: local("DIN Condensed Bold"), local("DIN Condensed"), local("Arial Narrow Bold"), local("Impact");
+        font-weight: 700 900;
+      }
+      @font-face {
+        font-family: "SF Mono";
+        src: local("SFMono-Regular"), local("SF Mono"), local("Menlo-Regular"), local("Menlo");
+        font-weight: 400 600;
+      }
+      @font-face {
+        font-family: "SF Mono";
+        src: local("SFMono-Bold"), local("Menlo-Bold"), local("Menlo");
+        font-weight: 700 800;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        /* 导出透明叠加轨（ProRes 4444 / WebM Alpha）时：将 background 改为 transparent 并隐藏 .demo-backdrop */
+        background: #08090c;
+        color: #f6f3ec;
+        font-family: "Songti SC", serif;
+        overflow: hidden;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .scenes-track {
+        position: absolute;
+        inset: 0;
+      }
+
+      .clip {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+
+      /* 演示氛围光影底片（实战中直接替换为实拍 <video>/<img class="plate">，或移除以导出透明叠加轨） */
+      .demo-backdrop {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+      }
+
+      .film-grain {
+        position: absolute;
+        inset: 0;
+        opacity: 0.03;
+        pointer-events: none;
+        z-index: 40;
+      }
+
+      /* 底部食贫道 L1 口播底字幕 */
+      .l1-band {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 76px;
+        z-index: 25;
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .l1-line {
+        font-family: "Songti SC", serif;
+        font-weight: 500;
+        font-size: 44px;
+        line-height: 1.32;
+        letter-spacing: 0.08em;
+        color: #f7f5f0;
+        white-space: pre;
+        text-shadow:
+          0 2px 10px rgba(0, 0, 0, 0.78),
+          0 1px 3px rgba(0, 0, 0, 0.94);
+        opacity: 0;
+      }
+
+      /* ================================================================
+         SCENE 1 (0.0s - 4.0s)｜超宽裂变地平线地标字（对标《张掖》张 ZHANG YE 掖）
+         ================================================================ */
+      .s1-bg {
+        background:
+          linear-gradient(180deg, #4b5d73 0%, #6f7c8a 34%, #6a4c3e 54%, #4f3a29 70%, #8f6b3e 100%);
+      }
+
+      .s1-ridge {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      .s1-horizon-lockup {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 39%;
+        z-index: 8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 118px;
+      }
+
+      .s1-han {
+        font-family: "Songti SC", serif;
+        font-weight: 700;
+        font-size: 92px;
+        line-height: 1;
+        color: #faf7f0;
+        text-shadow: 0 6px 26px rgba(0, 0, 0, 0.56);
+        opacity: 0;
+      }
+
+      .s1-roman {
+        font-family: "SF Mono", monospace;
+        font-weight: 400;
+        font-size: 20px;
+        letter-spacing: 0.36em;
+        padding-left: 0.36em;
+        color: rgba(250, 247, 240, 0.94);
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.62);
+        opacity: 0;
+      }
+
+      /* ================================================================
+         SCENE 2 (4.0s - 8.0s)｜超高窄体天际线光显巨字（对标《硅谷》PALO ALTO）
+         ================================================================ */
+      .s2-bg {
+        background:
+          radial-gradient(circle 420px at 50% 35%, rgba(255, 228, 166, 0.72) 0%, rgba(214, 152, 82, 0.32) 38%, rgba(24, 22, 18, 0) 74%),
+          linear-gradient(180deg, #6b6457 0%, #9b7d54 36%, #2c261e 56%, #0c0d0c 100%);
+      }
+
+      .s2-skyline {
+        position: absolute;
+        inset: 0;
+        z-index: 8;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-bottom: 84px;
+      }
+
+      .s2-tall-title {
+        font-family: "DIN Condensed", sans-serif;
+        font-weight: 700;
+        font-size: 224px;
+        line-height: 0.92;
+        letter-spacing: 0.03em;
+        color: #ffffff;
+        text-transform: uppercase;
+        opacity: 0;
+      }
+
+      .s2-sub-cn {
+        margin-top: 22px;
+        font-family: "Songti SC", serif;
+        font-weight: 400;
+        font-size: 26px;
+        letter-spacing: 0.38em;
+        padding-left: 0.38em;
+        color: rgba(246, 243, 236, 0.88);
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+        opacity: 0;
+      }
+
+      /* ================================================================
+         SCENE 3 (8.0s - 12.0s)｜特写暗部负空间无框直出 + 极简时空标（对标《北京》+《亡灵节》）
+         铁律：零边框、零底色块、零气泡箭头，纯靠暗部负空间与字号反差立住
+         ================================================================ */
+      .s3-bg {
+        background:
+          radial-gradient(ellipse 520px 620px at 28% 52%, rgba(188, 134, 72, 0.34) 0%, rgba(76, 52, 30, 0.16) 46%, rgba(7, 8, 10, 0) 74%),
+          linear-gradient(90deg, #211913 0%, #14110f 44%, #07080a 60%, #050608 100%);
+      }
+
+      /* 示意左侧实拍特写暖光主体剪影（实战直接换成真实特写视频/照片） */
+      .s3-subject-silhouette {
+        position: absolute;
+        left: 240px;
+        top: 190px;
+        width: 390px;
+        height: 610px;
+        border-radius: 36px 36px 24px 24px;
+        background:
+          linear-gradient(120deg, rgba(246, 224, 180, 0.24) 0%, rgba(168, 120, 62, 0.14) 42%, rgba(28, 22, 16, 0.65) 100%);
+        box-shadow:
+          inset 1px 1px 0 rgba(255, 240, 210, 0.22),
+          0 32px 84px rgba(0, 0, 0, 0.72);
+        z-index: 3;
+      }
+
+      /* 左上角极简无框时空标（对标《亡灵节》墨西哥城） */
+      .s3-timeloc {
+        position: absolute;
+        left: 112px;
+        top: 86px;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        opacity: 0;
+      }
+
+      .s3-loc {
+        font-family: "Songti SC", serif;
+        font-weight: 500;
+        font-size: 32px;
+        letter-spacing: 0.08em;
+        color: #f6f3ec;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+      }
+
+      .s3-date {
+        font-family: "Songti SC", serif;
+        font-weight: 400;
+        font-size: 26px;
+        letter-spacing: 0.06em;
+        color: rgba(246, 243, 236, 0.84);
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72);
+      }
+
+      /* 右侧暗部负空间无框粗体直出（对标《北京》金牌 / 台湾啤酒） */
+      .s3-neg-callout {
+        position: absolute;
+        right: 172px;
+        top: 50%;
+        transform: translateY(-56%);
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .s3-kicker {
+        font-family: "Lantinghei SC", sans-serif;
+        font-weight: 800;
+        font-size: 58px;
+        line-height: 1.15;
+        letter-spacing: 0.26em;
+        padding-left: 0.26em;
+        color: #f7f5f0;
+        margin-bottom: 14px;
+        opacity: 0;
+      }
+
+      .s3-main-name {
+        font-family: "Lantinghei SC", sans-serif;
+        font-weight: 900;
+        font-size: 116px;
+        line-height: 1.04;
+        letter-spacing: 0.06em;
+        color: #ffffff;
+        opacity: 0;
+      }
+
+      .s3-accent-dot {
+        margin-top: 24px;
+        font-family: "Songti SC", serif;
+        font-weight: 400;
+        font-size: 24px;
+        letter-spacing: 0.24em;
+        padding-left: 0.24em;
+        color: rgba(246, 243, 236, 0.68);
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="l2-shipindao-spatial-titles" data-start="0" data-width="1920" data-height="1080" data-duration="12">
+      <div class="scenes-track" data-track-id="spatial-scenes">
+        <!-- SCENE 1: 0.0s - 4.0s｜超宽裂变地平线地标字 -->
+        <section id="scene-1" class="clip" data-start="0" data-duration="4">
+          <div class="demo-backdrop s1-bg"></div>
+          <svg class="s1-ridge" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,560 L280,450 L580,505 L940,420 L1320,475 L1640,390 L1920,455 L1920,640 L0,640 Z" fill="#4e382b" opacity="0.62" />
+            <rect x="0" y="610" width="1920" height="470" fill="url(#s1Field)" />
+            <defs>
+              <linearGradient id="s1Field" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3c3422" stop-opacity="0.88" />
+                <stop offset="100%" stop-color="#19150e" stop-opacity="0.96" />
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <div class="s1-horizon-lockup">
+            <span class="s1-han" id="s1-left">张</span>
+            <span class="s1-roman" id="s1-mid">ZHANG YE · 2026</span>
+            <span class="s1-han" id="s1-right">掖</span>
+          </div>
+
+          <div class="l1-band">
+            <div class="l1-line" id="s1-l1">这是我第三次来到张掖  地平线一拉开就有了电影呼吸感</div>
+          </div>
+        </section>
+
+        <!-- SCENE 2: 4.0s - 8.0s｜超高窄体天际线光显巨字 -->
+        <section id="scene-2" class="clip" data-start="4" data-duration="4">
+          <div class="demo-backdrop s2-bg"></div>
+
+          <div class="s2-skyline">
+            <div class="s2-tall-title" id="s2-title">PALO ALTO</div>
+            <div class="s2-sub-cn" id="s2-sub">硅谷 · 帕洛阿尔托</div>
+          </div>
+
+          <div class="l1-band">
+            <div class="l1-line" id="s2-l1">三十年前  硅谷（Silicon Valley）的第一家川菜馆就开在这里</div>
+          </div>
+        </section>
+
+        <!-- SCENE 3: 8.0s - 12.0s｜特写暗部负空间无框直出 + 极简时空标 -->
+        <section id="scene-3" class="clip" data-start="8" data-duration="4">
+          <div class="demo-backdrop s3-bg"></div>
+          <div class="s3-subject-silhouette" aria-hidden="true"></div>
+
+          <div class="s3-timeloc" id="s3-timeloc">
+            <div class="s3-loc">台北 · 西门町</div>
+            <div class="s3-date">2026年11月24日 · 晚上</div>
+          </div>
+
+          <div class="s3-neg-callout">
+            <div class="s3-kicker" id="s3-kicker">金牌</div>
+            <div class="s3-main-name" id="s3-main">台湾啤酒</div>
+            <div class="s3-accent-dot" id="s3-sub">GOLD MEDAL · 1946</div>
+          </div>
+
+          <div class="l1-band">
+            <div class="l1-line" id="s3-l1">没有多余的弹窗和气泡  让画面自己的暗部替文字留白</div>
+          </div>
+        </section>
+      </div>
+
+      <svg class="film-grain" width="100%" height="100%">
+        <filter id="spatialGrain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.80" numOctaves="3" stitchTiles="stitch" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#spatialGrain)" />
+      </svg>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // ============ SCENE 1 (0.0s - 4.0s) 超宽裂变地平线地标字 ============
+      // 严禁补间 letterSpacing，使用左右独立元素 x 偏移实现电影级裂变呼吸
+      tl.fromTo(
+        "#s1-left",
+        { opacity: 0, x: 42, filter: "blur(10px)" },
+        { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.95, ease: "power3.out" },
+        0.22
+      );
+      tl.fromTo(
+        "#s1-right",
+        { opacity: 0, x: -42, filter: "blur(10px)" },
+        { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.95, ease: "power3.out" },
+        0.22
+      );
+      tl.fromTo("#s1-mid", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.72, ease: "power2.out" }, 0.56);
+      tl.fromTo("#s1-l1", { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, 0.95);
+
+      // ============ SCENE 2 (4.0s - 8.0s) 超高窄体天际线两段式光显 ============
+      // 第一拍：先以半透明暗影融进逆光天际线
+      tl.fromTo(
+        "#s2-title",
+        { opacity: 0, y: 12, filter: "blur(8px)" },
+        { opacity: 0.34, y: 0, filter: "blur(2px)", duration: 0.65, ease: "power2.out" },
+        4.18
+      );
+      // 第二拍：在节拍点瞬间点亮为纯净高光白
+      tl.to(
+        "#s2-title",
+        {
+          opacity: 1,
+          filter: "blur(0px) drop-shadow(0 6px 28px rgba(255, 240, 200, 0.28))",
+          duration: 0.42,
+          ease: "expo.out"
+        },
+        5.05
+      );
+      tl.fromTo("#s2-sub", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 5.26);
+      tl.fromTo("#s2-l1", { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, 5.45);
+
+      // ============ SCENE 3 (8.0s - 12.0s) 特写暗部负空间无框直出 + 极简时空标 ============
+      tl.fromTo("#s3-timeloc", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.52, ease: "power2.out" }, 8.16);
+      tl.fromTo("#s3-kicker", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.44, ease: "expo.out" }, 8.38);
+      tl.fromTo("#s3-main", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.52, ease: "expo.out" }, 8.52);
+      tl.fromTo("#s3-sub", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.48, ease: "power2.out" }, 8.84);
+      tl.fromTo("#s3-l1", { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, 9.05);
+
+      window.__timelines["l2-shipindao-spatial-titles"] = tl;
+    </script>
+  </body>
+</html>
