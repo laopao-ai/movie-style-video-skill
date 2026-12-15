@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | 全片 | genre、genreReason | 从题材表选英文标识，记录内容证据。可用 other，逐段补充与主类型不同的处理依据 |
 | 全片 | theme、visualDirection | 观众需要理解的变化，以及与本片内容匹配的视觉方向 |
+| 全片（可选） | referenceMode、referenceSources | 记录参考策略（`prefer-custom` / `custom-only` / `builtin-only`）及实际参考的用户自传参考图路径或内置板编号；有用户自定义参考图时优先写明借鉴的特征 |
 | 原声 | audioReview、audioNote | 是否存在需要呈现的对白，如何核对，是否已有可读硬字幕 |
 | 对白轨 dialogue | start、end、text | 按原声记录起止秒数和原话，按真实停顿分句 |
 | 编辑轨 decisions 每个区间 | start、end、action、evidence、reason | 记录可见或可听线索，以及此时保留原画或加字的具体作用。action 取 hold、L2 或 L3 |

@@ -66,10 +66,18 @@ def prepare(args):
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     require(not any(out.iterdir()), "请换一个空工作目录，避免覆盖旧的审片和定稿")
-    run([sys.executable, str(HERE/"analyze_footage.py"), str(media), "-o", str(out),
-         "--genre", GENRES.get(args.genre, {}).get("visual", args.genre), "--max-frames", str(args.samples)], out/"analysis.log")
+    analyze_cmd = [
+        sys.executable, str(HERE/"analyze_footage.py"), str(media), "-o", str(out),
+        "--genre", GENRES.get(args.genre, {}).get("visual", args.genre),
+        "--max-frames", str(args.samples),
+        "--ref-mode", args.ref_mode,
+    ]
+    if args.custom_refs:
+        analyze_cmd.extend(["--custom-refs", *[str(p) for p in args.custom_refs]])
+    run(analyze_cmd, out/"analysis.log")
     profile = json.loads((out/"footage_profile.json").read_text())
     meta = profile["meta"]
+    ref_lib = profile.get("referenceLibrary", {})
     require(meta["mediaType"] == "video" and meta["durationSec"] > 0, "请提供有效原视频")
     status, subs = transcript(args, media, meta, out)
     cues = parse_srt_vtt(subs.read_text(encoding="utf-8-sig"), 18) if subs else []
@@ -89,14 +97,22 @@ def prepare(args):
     genre = args.genre if args.genre in GENRES else infer_genre(cues)
     for cue in cues:
         cue.update(function="待听辨", emphasis="轻")
-    plan = dict(version="0.9.0", genre=genre, genreReason="", theme="", visualDirection="", audioReview="none" if not meta["hasAudio"] and not cues else "pending",
+    custom_refs = ref_lib.get("customReferences", [])
+    plan = dict(version="0.9.0", genre=genre, genreReason="", theme="", visualDirection="",
+                referenceMode=ref_lib.get("mode", args.ref_mode),
+                referenceSources=[r["path"] for r in custom_refs],
+                audioReview="none" if not meta["hasAudio"] and not cues else "pending",
                 audioNote="", dialogue=cues, decisions=[
                     dict(start=a, end=b, evidence="", reason="", action="pending") for a,b in windows])
     dump(out/"director_plan.json", plan)
     dump(out/"suggestions.json", suggest(genre, plan["decisions"], cues))
     info = dict(status=status, transcriptSource=str(subs) if subs else None,
                 rawCueCount=len(cues), windows=len(windows), previewFrames=len(profile["shots"]),
-                duration=meta["durationSec"], work=str(out))
+                duration=meta["durationSec"], work=str(out),
+                referenceMode=ref_lib.get("mode", args.ref_mode),
+                customRefCount=len(custom_refs),
+                customRefSheet=ref_lib.get("customSheetPath"),
+                customRefs=[r["path"] for r in custom_refs])
     dump(out/"intake.json", info)
     print(json.dumps(info, ensure_ascii=False))
     if status in ("asr_unavailable", "asr_failed", "listen_required") or (meta["hasAudio"] and not cues):
@@ -201,6 +217,8 @@ def build(args):
     timeline = dict(duration=meta["durationSec"], width=meta["width"], height=meta["height"], cues=events)
     if plan.get("version") == "0.9.0":
         timeline.update(version="0.9.0", genre=plan["genre"], visualDirection=plan["visualDirection"])
+        if plan.get("referenceSources"):
+            timeline["referenceSources"] = plan["referenceSources"]
     require(not args.project.exists() or not any(args.project.iterdir()), "请输出到新目录，保留已精修的工程")
     args.project.mkdir(parents=True, exist_ok=True)
     dump(args.project/"timeline.json", timeline)
@@ -265,6 +283,8 @@ def main():
     start.add_argument("--genre",default="auto", choices=["auto",*GENRES,*LEGACY])
     start.add_argument("--no-asr",action="store_true")
     start.add_argument("--samples",type=int,default=24)
+    start.add_argument("--custom-refs", action="extend", nargs="+", type=Path, default=[])
+    start.add_argument("--ref-mode", default="prefer-custom", choices=["prefer-custom", "custom-only", "builtin-only"])
     finish = sub.add_parser("build")
     finish.add_argument("work",type=Path)
     finish.add_argument("-o","--project",type=Path,required=True)

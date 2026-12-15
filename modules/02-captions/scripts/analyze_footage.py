@@ -30,6 +30,11 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".avi"}
 
+MODULE_ROOT = Path(__file__).resolve().parents[1]
+BUILTIN_BOARDS_DIR = MODULE_ROOT / "references" / "boards"
+DEFAULT_CUSTOM_BOARDS_DIR = MODULE_ROOT / "references" / "custom-boards"
+REF_MODES = ("prefer-custom", "custom-only", "builtin-only")
+
 ZONE_NAMES = [
     "top-left", "top-center", "top-right",
     "mid-left", "center", "mid-right",
@@ -464,6 +469,215 @@ def analyze_single_frame(
         }
 
 
+def analyze_reference_image(img_path: Path, source: str) -> Dict[str, Any]:
+    """Extract visual DNA (luma, color temp, saturation, top palette) from a user reference image."""
+    with Image.open(img_path) as im:
+        rgb = im.convert("RGB")
+        w, h = rgb.size
+        small = rgb.resize((360, max(1, int(360 * h / w))), Image.Resampling.BILINEAR)
+        gray = small.convert("L")
+        hsv = small.convert("HSV")
+
+        overall_luma = ImageStat.Stat(gray).mean[0]
+        overall_std = ImageStat.Stat(gray).stddev[0]
+        avg_sat = ImageStat.Stat(hsv).mean[1]
+
+        if overall_luma < 48:
+            mood = "dark-chiaroscuro"
+        elif overall_luma < 95:
+            mood = "moody-cinema"
+        elif overall_luma < 175:
+            mood = "balanced-natural"
+        else:
+            mood = "bright-airy"
+
+        if avg_sat < 42:
+            sat_level = "desaturated-film"
+        elif avg_sat < 95:
+            sat_level = "balanced-color"
+        else:
+            sat_level = "vivid-pop"
+
+        r_mean, _g_mean, b_mean = ImageStat.Stat(small).mean
+        warmth = r_mean - b_mean
+        if warmth > 14:
+            temp = "warm-amber"
+        elif warmth < -12:
+            temp = "cool-slate"
+        else:
+            temp = "neutral-film"
+
+        quant = small.quantize(colors=6, method=Image.Quantize.MEDIANCUT)
+        palette_raw = quant.getpalette() or []
+        color_counts = sorted(quant.getcolors() or [], reverse=True)
+        palette_hex: List[str] = []
+        for _cnt, pal_idx in color_counts[:4]:
+            base = pal_idx * 3
+            if base + 2 < len(palette_raw):
+                c = (palette_raw[base], palette_raw[base + 1], palette_raw[base + 2])
+                palette_hex.append(rgb_to_hex(c))
+
+        return {
+            "name": img_path.name,
+            "path": str(img_path),
+            "source": source,
+            "resolution": [w, h],
+            "lightingMood": mood,
+            "colorTemperature": temp,
+            "saturationLevel": sat_level,
+            "avgLuma": round(overall_luma, 1),
+            "contrastStd": round(overall_std, 1),
+            "nativePalette": palette_hex,
+        }
+
+
+def collect_custom_references(
+    cli_refs: List[str],
+    custom_boards_dir: Path = DEFAULT_CUSTOM_BOARDS_DIR,
+    ref_mode: str = "prefer-custom",
+) -> Tuple[List[Dict[str, Any]], List[Path]]:
+    """Discover custom reference images from CLI arguments and references/custom-boards/."""
+    builtin_boards = sorted(
+        p for p in BUILTIN_BOARDS_DIR.iterdir()
+        if p.is_file() and not p.name.startswith(".") and p.suffix.lower() in IMAGE_EXTS
+    ) if BUILTIN_BOARDS_DIR.is_dir() else []
+
+    if ref_mode == "builtin-only":
+        return [], builtin_boards
+
+    candidates: List[Tuple[Path, str]] = []
+    seen: set = set()
+
+    def add_path(target: Path, source: str, explicit: bool) -> None:
+        resolved = target.expanduser().resolve()
+        if not resolved.exists():
+            if explicit:
+                raise FileNotFoundError(f"Custom reference not found: {resolved}")
+            return
+        if resolved.is_dir():
+            for child in sorted(resolved.iterdir()):
+                if child.is_file() and not child.name.startswith(".") and child.suffix.lower() in IMAGE_EXTS:
+                    key = str(child.resolve())
+                    if key not in seen:
+                        seen.add(key)
+                        candidates.append((child.resolve(), source))
+        elif resolved.is_file():
+            if resolved.suffix.lower() not in IMAGE_EXTS:
+                if explicit:
+                    raise ValueError(f"Unsupported custom reference image format: {resolved.name}")
+                return
+            key = str(resolved)
+            if key not in seen:
+                seen.add(key)
+                candidates.append((resolved, source))
+
+    for raw in cli_refs:
+        add_path(Path(raw), "cli", explicit=True)
+
+    if custom_boards_dir.is_dir():
+        add_path(custom_boards_dir, "custom-boards", explicit=False)
+
+    analyzed = [analyze_reference_image(path, source) for path, source in candidates]
+    return analyzed, builtin_boards
+
+
+def build_custom_refs_sheet(custom_refs: List[Dict[str, Any]], out_path: Path) -> None:
+    """Build a visual contact sheet of user-supplied custom reference images."""
+    if not custom_refs:
+        return
+    cols = 1 if len(custom_refs) == 1 else (2 if len(custom_refs) <= 4 else 3)
+    rows = math.ceil(len(custom_refs) / cols)
+    tile_w, tile_h = 640, 360
+    bar_h = 68
+    pad = 16
+    sheet_w = cols * tile_w + (cols + 1) * pad
+    sheet_h = rows * (tile_h + bar_h) + (rows + 1) * pad + 60
+
+    canvas = Image.new("RGB", (sheet_w, sheet_h), (14, 15, 20))
+    draw = ImageDraw.Draw(canvas)
+    font_sm = ImageFont.load_default()
+
+    draw.text(
+        (pad, 14),
+        f"USER CUSTOM REFERENCE BOARD  |  {len(custom_refs)} REF(S)  |  PERSONAL AESTHETIC ANCHOR",
+        fill=(245, 224, 178),
+        font=font_sm,
+    )
+    draw.text(
+        (pad, 34),
+        "PRIORITY: Study typography silhouette, hierarchy, texture & palette from these user refs first.",
+        fill=(172, 180, 196),
+        font=font_sm,
+    )
+
+    for idx, ref in enumerate(custom_refs):
+        r, c = divmod(idx, cols)
+        x0 = pad + c * (tile_w + pad)
+        y0 = 60 + pad + r * (tile_h + bar_h + pad)
+        with Image.open(ref["path"]) as im:
+            thumb = im.convert("RGB")
+            thumb.thumbnail((tile_w, tile_h), Image.Resampling.LANCZOS)
+            canvas.paste(thumb, (x0 + (tile_w - thumb.width) // 2, y0 + (tile_h - thumb.height) // 2))
+
+        draw.rectangle([x0, y0 + tile_h, x0 + tile_w, y0 + tile_h + bar_h], fill=(22, 24, 32))
+        safe_name = ref["name"].encode("ascii", "replace").decode("ascii")
+        draw.text(
+            (x0 + 10, y0 + tile_h + 8),
+            f"REF #{idx + 1:02d} [{ref['source']}] {safe_name[:44]}",
+            fill=(244, 238, 226),
+            font=font_sm,
+        )
+        draw.text(
+            (x0 + 10, y0 + tile_h + 26),
+            f"{ref['lightingMood']} / {ref['colorTemperature']} / {ref['saturationLevel']}  |  Luma {ref['avgLuma']}",
+            fill=(182, 188, 200),
+            font=font_sm,
+        )
+        sx = x0 + 10
+        for hx in ref["nativePalette"]:
+            rgb_tuple = tuple(int(hx[i:i+2], 16) for i in (1, 3, 5))
+            draw.rectangle([sx, y0 + tile_h + 44, sx + 22, y0 + tile_h + 58], fill=rgb_tuple, outline=(80, 84, 94))
+            draw.text((sx + 26, y0 + tile_h + 46), hx, fill=(195, 198, 206), font=font_sm)
+            sx += 86
+
+    canvas.save(out_path, quality=92)
+
+
+def build_reference_library_info(
+    custom_refs: List[Dict[str, Any]],
+    builtin_boards: List[Path],
+    ref_mode: str,
+    custom_sheet_path: Path = None,
+) -> Dict[str, Any]:
+    if ref_mode == "custom-only":
+        guidance = (
+            "用户指定仅使用个人参考图（custom-only）：请先打开 custom_references_sheet.png 及原参考图，"
+            "提取其字体骨相、留白比例、材质工艺与色板气质，打造 100% 专属视觉，不套用内置 16 张参考板。"
+        )
+    elif custom_refs:
+        guidance = (
+            f"检测到 {len(custom_refs)} 张用户自定义参考图：请优先打开 custom_references_sheet.png 及原参考图锚定专属审美，"
+            "内置 16 张参考板仅作版式与技法补充。"
+        )
+    else:
+        guidance = (
+            f"当前使用内置 {len(builtin_boards)} 张精选参考板（references/boards/）。"
+            "如需沉淀专属个人审美，可将喜爱的参考图放入 references/custom-boards/ 或通过 --custom-refs 传入。"
+        )
+
+    return {
+        "mode": ref_mode,
+        "customBoardsDir": str(DEFAULT_CUSTOM_BOARDS_DIR),
+        "customCount": len(custom_refs),
+        "customSheetPath": str(custom_sheet_path) if custom_sheet_path else None,
+        "customReferences": custom_refs,
+        "builtinBoardsDir": str(BUILTIN_BOARDS_DIR),
+        "builtinBoardCount": len(builtin_boards),
+        "builtinEnabled": ref_mode != "custom-only",
+        "guidance": guidance,
+    }
+
+
 def build_contact_sheet(shots: List[Dict[str, Any]], worldview: Dict[str, Any], out_path: Path) -> None:
     if not shots:
         return
@@ -537,10 +751,35 @@ def main() -> None:
         default="auto",
         help="Optional content genre hint to lock whole-film worldview (default: auto)",
     )
+    parser.add_argument(
+        "--custom-refs",
+        action="extend",
+        nargs="+",
+        default=[],
+        help="Optional user reference image file(s) or directory to anchor personal aesthetic",
+    )
+    parser.add_argument(
+        "--ref-mode",
+        choices=list(REF_MODES),
+        default="prefer-custom",
+        help="Reference priority: prefer-custom (default), custom-only, or builtin-only",
+    )
     args = parser.parse_args()
 
     if args.max_frames < 1:
         parser.error("--max-frames must be positive")
+    try:
+        custom_refs, builtin_boards = collect_custom_references(args.custom_refs, ref_mode=args.ref_mode)
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
+    if args.ref_mode == "custom-only" and not custom_refs:
+        print(
+            f"Error: --ref-mode=custom-only requires at least one reference image via --custom-refs "
+            f"or inside {DEFAULT_CUSTOM_BOARDS_DIR}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
     src = Path(args.input_media).expanduser().resolve()
     if not src.exists():
         print(f"Error: input not found: {src}", file=sys.stderr)
@@ -587,6 +826,15 @@ def main() -> None:
         for idx, (s0, rep, s1, fp) in enumerate(extracted, 1)
     ]
     worldview = infer_worldview(shots, pacing, args.genre)
+    custom_sheet_path = None
+    if custom_refs:
+        custom_sheet_path = out_dir / "custom_references_sheet.png"
+        build_custom_refs_sheet(custom_refs, custom_sheet_path)
+        worldview["customBoards"] = [ref["path"] for ref in custom_refs]
+        if args.ref_mode == "custom-only":
+            worldview["worldviewName"] = "用户专属参考驱动（Custom Aesthetic）"
+            worldview["boards"] = [ref["path"] for ref in custom_refs]
+    ref_library = build_reference_library_info(custom_refs, builtin_boards, args.ref_mode, custom_sheet_path)
 
     sheet_path = out_dir / "contact_sheet.png"
     build_contact_sheet(shots, worldview, sheet_path)
@@ -596,6 +844,7 @@ def main() -> None:
         "meta": meta,
         "pacingEnergy": pacing,
         "filmWorldviewRecommendation": worldview,
+        "referenceLibrary": ref_library,
         "contactSheetPath": str(sheet_path),
         "shotCount": len(shots),
         "shots": shots,
@@ -614,6 +863,14 @@ def main() -> None:
             "accentL3": worldview["accentL3"],
             "l1Chassis": worldview["l1Chassis"],
             "avoid": worldview["avoid"],
+        },
+        "referenceLibrary": {
+            "mode": ref_library["mode"],
+            "customCount": ref_library["customCount"],
+            "customSheet": ref_library["customSheetPath"],
+            "customNames": [r["name"] for r in custom_refs],
+            "builtinBoardCount": ref_library["builtinBoardCount"],
+            "guidance": ref_library["guidance"],
         },
         "contactSheet": str(sheet_path),
         "profileJson": str(profile_path),

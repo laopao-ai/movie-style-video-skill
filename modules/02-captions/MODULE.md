@@ -1,13 +1,15 @@
-# 模块 02 · 原片字幕导演 v0.9.0
+# 模块 02 · 原片字幕导演 v0.9.1
 
 用户只给一段原片也可以开工。由你负责看懂全片、听辨原声、找出值得加字的时刻、写文案、设计并复审。默认自主定稿，除非用户要求先看方案。用户只要分析、静帧、口播轨或指定文字时按其范围执行。优先保留原片画幅、时长、声音和剪辑点。
+
+> 🎨 **双轨参考图机制（开箱即用 + 专属个人审美）**：本模块内置 **16 张精选高清参考板**（`references/boards/`，下载即可直接使用），同时内置 **`references/custom-boards/` 用户专属参考图库**，支持并鼓励用户随时放入或上传自己喜欢的参考图，养出独一无二的个人审美。
 
 ## 接到原片先读这四份表
 
 1. [题材选择](references/genre-routing.md) 用观看目的判断题材，混合片可逐段调整。
 2. [八类 40 种字幕功能](references/caption-functions.md) 先独立考虑留白。区分需要传达的语言和额外的编辑信息。
 3. [强调等级、版式、动效与复审](references/presentation.md) 分开选择强调程度和表现手法。同一功能可以安静出现，也可以成为主视觉。
-4. [导演决策单](references/bespoke-brief-template.md) 由 AI 按时间段填写，用户不需要处理工作文件。延续原有 138 帧审美库，设计主视觉才套用主标题专门标准。
+4. [导演决策单](references/bespoke-brief-template.md) 由 AI 按时间段填写，用户不需要处理工作文件。延续原有 138 帧审美库，**若用户提供了自定义参考图或 `references/custom-boards/` 中有图片，优先以其作为审美锚点**；设计主视觉才套用主标题专门标准。
 
 ## 一、先决定要不要加字
 
@@ -29,7 +31,7 @@
 
 - **先用事实推翻误判。** 脚本用亮度、色彩和边缘密度给出线索。低纹理也可能是人脸、招牌或移动的车窗。对照原画和前后镜，先圈出主体、现成文字、手势与运动轨迹，避开角色视线和后续遮挡。剪辑频率不等于音乐节拍。
 - **确定落字和退出的理由。** 让观众先看懂主体。标题在关键动作之前或之后出现须有叙事理由，避免提前揭底。读完再退场，不够时间就缩短或取消。对白按原声走，标题与对白同时出现要检查层级和重复。
-- **再借用参考。** 确定全片统一字系、主色和运动逻辑。读 references/审美与风格总标准_138帧基因库深度提炼.md，按需查看下方对应参考板，注明只借哪一种排版或材质特征。允许推翻自动推荐。L3 另读 references/bespoke-subtitle-customization-methodology.md。静止也可成为合适的选择。
+- **再借用参考（用户自定义参考图最高优先级）。** 确定全片统一字系、主色和运动逻辑。**参考图调度顺序**：① 用户本次对话随消息上传的参考图 / `--custom-refs` 指定的图片；② 用户长期存入 `references/custom-boards/` 的个人参考图库（脚本会自动生成 `custom_references_sheet.png` 并提取其色板与光影基因）；③ 内置 16 张参考板 `references/boards/`（开箱即用底座与技法补充；若用户指定 `--ref-mode custom-only` 或明确“只按我的参考图做”，则完全以用户参考图为准，不混入内置板）。读 `references/审美与风格总标准_138帧基因库深度提炼.md`，按需查看对应参考图，注明只借哪一种骨相、排版或材质特征。允许推翻自动推荐。L3 另读 `references/bespoke-subtitle-customization-methodology.md`。静止也可成为合适的选择。
 - **同帧比较。** 以原片为基准，比较有字、无字、必要时第二种设计。查看入场、稳定段、最复杂背景及退出，缩到手机大小，静音看一次、带原声看一次。问“删掉后失去了什么”“第一眼看哪里”“字在这个时刻出现是否合适”。若只是多了装饰，降级或删掉。读不清、挡主体、事实错、误导、剧透或破坏情绪直接退回。
 - **分别验收。** L1 查准确、同步、断句、清晰。L2 查信息增益、位置、阅读时间。L3 或主视觉按参考手册的五项评分，满分 10 分，至少 8 分、无零项且无否决项。审美分再高也不能抵消内容不合适。内部保留实际对比帧、修改记录与取舍结论，不能把软件检查当作审美通过。
 - **换片检查。** 先从本次原片独立得出主题、信息缺口和时机，再选参考。不要继承上一支片的文案、字形、动效、色调、构图或时间点，除非用户明确要求延续。试着替换镜头，若一组创意文字放到无关视频仍然成立，回到当前画面和叙事重写或删掉。
@@ -46,10 +48,13 @@
 在模块目录执行，工作目录和输出目录分别用新路径。需要 Python 3.9+、Pillow、FFmpeg/ffprobe，预演用 HyperFrames。**由 AI 填写工作文件，用户无需提供字幕、风格、时间码或选择 A/B。**
 
 ~~~bash
+# 默认运行：自动扫描 references/custom-boards/，无自定义图时无缝使用内置 16 张参考板
 python3 scripts/director.py prepare 原片.mp4 -o work
+# 可选：临时传入用户单次上传的参考图/目录，或切换 --ref-mode (prefer-custom / custom-only / builtin-only)
+python3 scripts/director.py prepare 原片.mp4 -o work --custom-refs /路径/我的参考1.jpg /路径/我的参考目录 --ref-mode prefer-custom
 # 读片后校正题材、台词和分段。需要时刷新候选，命令不会改动已写好的决定
 python3 scripts/director.py suggest work
-# AI 根据 suggestions.json 和原片完成决策单，再构建预演
+# AI 根据 suggestions.json、custom_references_sheet.png（如有）和原片完成决策单，再构建预演
 python3 scripts/director.py build work -o overlay
 # 若全片无字，跳过网页检查和合成，只复核留白理由
 hyperframes check overlay
@@ -58,6 +63,7 @@ python3 scripts/review_frames.py work overlay --at 0.4,1.5,2.9 -o review
 ~~~
 
 - prepare 同时输出 suggestions.json。可选 --genre 指定题材，默认从部分中文台词线索给出初步提示，未命中用 other。视觉分析只作选色排版参考。脚本按时间段标记部分可能有用的功能、命中词和原句时间，不将正则结果当成结论。无声片、非中文、无匹配、画面独有线索都要由 AI 逐段独立选择，40 种功能均可主动使用。转写和分段改动后重新 suggest。
+- **自定义参考图自动接管**：prepare 会自动扫描 `references/custom-boards/`（详见 [自定义参考库指南](references/custom-boards/README.md)）并合并 `--custom-refs` 传入的图片或目录，生成 `custom_references_sheet.png`，同时把色板/光影分析与路径写入 `footage_profile.json`、`intake.json` 和 `director_plan.json` 的 `referenceSources`。`--ref-mode` 默认 `prefer-custom`（优先用户图、内置 16 板补充），也支持 `custom-only`（100% 只用用户自己的参考图）和 `builtin-only`（仅用内置 16 板）。
 - prepare 生成 contact_sheet.png、footage_profile.json、intake.json 和 director_plan.json。切点是候选，长镜头分段用于检查，允许合并、拆分。可用 --samples 提高采样数。只有图片时直接用 scripts/analyze_footage.py，交付静态设计，不编造声画时间。
 - 优先用用户提供的 --subs 台词.srt 或 VTT。否则有音轨时尝试 whisper-cli 离线转写，支持 --model 本地模型.bin、WHISPER_MODEL 或已缓存的常见模型，已知中文可加 --language zh。--no-asr 跳过机器转写。缺少模型、识别失败、空结果都不能证明无人声，应使用可用的听辨能力补足。无法核实时仅交付可验证部分并说明。纯文稿和二次拆句的时间是估算，需回听对齐。
 - build 校验全片覆盖、内容出处、审听状态、字幕重叠等，生成 timeline.json 和透明 index.html。全留白且无对白时仅生成时间轴。预演呈现基础字形、字色、位置和时序。由 AI 在工程中实现所选字体、专属字形、遮挡、运动和对比度调整。按原始方向排版，检查旋转标记。单帧抠像不适用于追踪运动人物。
