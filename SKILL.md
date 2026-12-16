@@ -1,9 +1,11 @@
 ---
-name: laopao-ai-video-skill
-description: 老袍 AI 视频剪辑。用于制作 3D 动态图表，或根据原始视频自主策划与制作纪录片、Vlog、教学、口播等视频的电影级字幕、关键词、转场和标题。只给视频即可开始，结合画面、原声与叙事决定何时留白、写什么、如何设计和复审。
+name: movie-style-video-skill
+description: 电影美学 AI 视频剪辑 Skill（movie-style-video-skill）。把电影的审美用到自己的视频里：用于制作 3D 电影级动态图表，或根据原始视频自主策划与制作纪录片、Vlog、教学、口播等视频的电影级字幕、关键词、转场和标题。只给视频即可开始，结合画面、原声与叙事决定何时留白、写什么、如何设计和复审。
 ---
 
-# 老袍 AI 视频剪辑 Skill（`laopao-ai-video-skill` · v0.9.1）
+# 电影美学 AI 视频剪辑 Skill（`movie-style-video-skill` · v0.9.1）
+
+> **核心理念**：把电影的审美，用到自己的视频里。AI 已经足够强大，拉开视频差距的不是技术而是审美——本 Skill 把电影工业级的视觉方向与高标准编译给 AI，直接实现降维打击。
 
 收到“给这段视频配字幕”“你来决定哪里加字”时，直接读 [字幕模块](modules/02-captions/MODULE.md)，按 [决策单](modules/02-captions/references/bespoke-brief-template.md) 自主完成。用户不需要先提供文案、风格、比例或挑选 A/B。原片优先，必要时保留无字镜头。**若用户附带了自己的参考图，或在 `modules/02-captions/references/custom-boards/` 中放入了个人参考图，优先学习并锚定用户的专属审美（内置 16 张参考板作为补充或按 `--ref-mode custom-only` 完全屏蔽）。** 给数据做动态图表时走 01。
 

@@ -1,10 +1,12 @@
-# 老袍 AI 视频剪辑 Skill（`laopao-ai-video-skill` · v0.9.1）
+# 电影美学 AI 视频剪辑 Skill（`movie-style-video-skill` · v0.9.1）
 
-> 🎬 **挑战不用 PR、AE、剪映，从 0 打造一整套全自动 AI 视频剪辑 Skill**
+> 🎬 **不要学视频剪辑，你需要的只是积累审美——把电影的审美，用到自己的视频里。**
+>
+> **从 0 打造一套电影级审美的全自动 AI 视频剪辑 Skill**：不用学 PR、AE、剪映，也不用学设计理论，去电影世界里挑选最高标准的审美，交给 AI 直接落地到你的口播与短视频里，实现降维打击。
 >
 > 🌐 **双仓库同步（内容完全一致，按你的网络选一个就行）**：
-> - **国内直连（无 VPN）**：https://gitee.com/laopao-ai/laopao-ai-video-skill
-> - **国际主仓（有 VPN）**：https://github.com/laopao-ai/laopao-ai-video-skill
+> - **国内直连（无 VPN）**：https://gitee.com/laopao-ai/movie-style-video-skill
+> - **国际主仓（有 VPN）**：https://github.com/laopao-ai/movie-style-video-skill
 >
 > 🚧 **连载更新说明**：本 Skill 正在随系列视频**逐步迭代完善**，一个模块只做好一件事。**当前版本包含「01 · 动态图表」和「02 · 动态字幕」**，其余模块正在陆续开发中，欢迎点个 **Star ⭐** 追更！
 
@@ -36,26 +38,26 @@
 ## 二、 1 分钟安装指南（按网络环境直接对号入座）
 
 ### 方式 1：国内用户（没有 VPN，直接走 Gitee 仓库）
-国内直连仓库地址：`https://gitee.com/laopao-ai/laopao-ai-video-skill.git`
+国内直连仓库地址：`https://gitee.com/laopao-ai/movie-style-video-skill.git`
 
 * **如果你用腾讯 WorkBuddy（最推荐）**：
   1. 打开 WorkBuddy 左侧 **「专家·技能·连接器」→「添加/上传技能」**；
-  2. 选择 **从 Git 仓库导入**，粘贴：`https://gitee.com/laopao-ai/laopao-ai-video-skill.git`（或者在 Gitee 页面点 **克隆/下载 → 下载 ZIP** 后选择 **本地上传**）；
+  2. 选择 **从 Git 仓库导入**，粘贴：`https://gitee.com/laopao-ai/movie-style-video-skill.git`（或者在 Gitee 页面点 **克隆/下载 → 下载 ZIP** 后选择 **本地上传**）；
   3. 启用技能并**新建一个对话**，即可直接调用。
 * **如果你用其他 AI 工具（命令行克隆）**：
   直接将下面这句克隆到对应工具的技能目录即可：
   ```bash
-  git clone https://gitee.com/laopao-ai/laopao-ai-video-skill.git
+  git clone https://gitee.com/laopao-ai/movie-style-video-skill.git
   ```
 
 ---
 
 ### 方式 2：有 VPN 用户（直接走 GitHub 仓库）
-GitHub 仓库地址：`https://github.com/laopao-ai/laopao-ai-video-skill.git`
+GitHub 仓库地址：`https://github.com/laopao-ai/movie-style-video-skill.git`
 
 * **一句话命令行安装（推荐，适用于已安装 Node.js）**：
   ```bash
-  npx skills add laopao-ai/laopao-ai-video-skill
+  npx skills add laopao-ai/movie-style-video-skill
   ```
 * **WorkBuddy / 手动导入**：在 WorkBuddy 中填入上面的 GitHub 链接导入，或点击仓库右上角 **Code → Download ZIP** 后本地上传。
 
@@ -63,13 +65,13 @@ GitHub 仓库地址：`https://github.com/laopao-ai/laopao-ai-video-skill.git`
 
 ### 各 AI 工具的本地技能目录速查（手动放文件夹时用）
 
-| 你使用的工具 | 把 `laopao-ai-video-skill` 文件夹放到这里 |
+| 你使用的工具 | 把 `movie-style-video-skill` 文件夹放到这里 |
 | :--- | :--- |
-| **WorkBuddy（腾讯）** | Mac：`~/.workbuddy/skills/laopao-ai-video-skill/`<br>Windows：`C:\Users\你的用户名\.workbuddy\skills\laopao-ai-video-skill\` |
-| **Antigravity** | `~/.gemini/config/skills/laopao-ai-video-skill/` 或项目 `.agents/skills/` |
-| **Claude Code** | `~/.claude/skills/laopao-ai-video-skill/` 或项目 `.claude/skills/` |
-| **Cursor** | 项目 `.cursor/skills/laopao-ai-video-skill/` |
-| **Codex** | `~/.codex/skills/laopao-ai-video-skill/` |
+| **WorkBuddy（腾讯）** | Mac：`~/.workbuddy/skills/movie-style-video-skill/`<br>Windows：`C:\Users\你的用户名\.workbuddy\skills\movie-style-video-skill\` |
+| **Antigravity** | `~/.gemini/config/skills/movie-style-video-skill/` 或项目 `.agents/skills/` |
+| **Claude Code** | `~/.claude/skills/movie-style-video-skill/` 或项目 `.claude/skills/` |
+| **Cursor** | 项目 `.cursor/skills/movie-style-video-skill/` |
+| **Codex** | `~/.codex/skills/movie-style-video-skill/` |
 
 > **渲染引擎前提（仅自动导出 1080p MP4 时需要）**：本机安装 Node.js（v18+）与 FFmpeg，AI 会自动通过 `npx hyperframes render` 完成校验与导出。
 
@@ -87,11 +89,11 @@ GitHub 仓库地址：`https://github.com/laopao-ai/laopao-ai-video-skill.git`
 ### 1. 默认极简用法：不用背复杂咒语！
 装好 Skill 后，把你的数据文件（如 `原始数据.csv` / Excel）拖进对话框，或者直接贴几行数字，**只发这一句就行**：
 
-> **`用 laopao-ai-video-skill 做图表`**
+> **`用 movie-style-video-skill 做图表`**
 
 或者直接把数据贴在后面：
 
-> **`用 laopao-ai-video-skill 把这组数据做成图表：2021年 124B、2022年 149B、2023年 152B、2024年 238B、2025年 340B、2026E 425B`**
+> **`用 movie-style-video-skill 把这组数据做成图表：2021年 124B、2022年 149B、2023年 152B、2024年 238B、2025年 340B、2026E 425B`**
 
 AI 会**自动分析你的数据结构**，替你判断最合适的表达方式——对比/排行自动选 **3D 柱状图**、份额占比自动选 **3D 悬浮饼图**、连续趋势自动选 **3D 飞行折线图**——并自动套用电影级配色、运镜和旁白友好型声效直接出片。
 
@@ -110,7 +112,7 @@ AI 会**自动分析你的数据结构**，替你判断最合适的表达方式�
 | **调整时长与帧率** | `节奏紧凑点，做成 6 秒` / `导出 60fps 更丝滑` | 默认 8.5 秒 / 30fps，可按你口播这句话的时长灵活匹配 |
 
 **举个微调示例**（只需在你想要改的地方补一两句）：
-> `用 laopao-ai-video-skill 把这组数据做成 3D 飞行折线图，重点在 2024 拐点点火变色，换成华尔街翡翠绿配色，结尾片名写“AI 算力拐点飙升 3.4×”。`
+> `用 movie-style-video-skill 把这组数据做成 3D 飞行折线图，重点在 2024 拐点点火变色，换成华尔街翡翠绿配色，结尾片名写“AI 算力拐点飙升 3.4×”。`
 
 ---
 

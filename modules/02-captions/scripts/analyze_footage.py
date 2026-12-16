@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-analyze_footage.py — 老袍 AI 视频剪辑 Skill（modules/02-captions · v0.9.0）
+analyze_footage.py — 电影美学 AI 视频剪辑 Skill（movie-style-video-skill · modules/02-captions · v0.9.1）
 Stage 1 读片体检与智能风格路由引擎：
 支持输入任意视频 (.mp4/.mov/.mkv/.webm) 或单张画面 (.jpg/.png/.webp)，自动完成：
 1. ffprobe 读取分辨率、帧率、时长与音轨信息；
@@ -695,7 +695,7 @@ def build_contact_sheet(shots: List[Dict[str, Any]], worldview: Dict[str, Any], 
 
     draw.text(
         (pad, 14),
-        f"LAOPAO CAPTION DIRECTOR CONTACT SHEET (v0.9.0)  |  {len(shots)} SHOTS  |  138-FRAME ROUTING ENGINE",
+        f"MOVIE-STYLE CAPTION DIRECTOR CONTACT SHEET (v0.9.1)  |  {len(shots)} SHOTS  |  138-FRAME ROUTING ENGINE",
         fill=(238, 232, 220),
         font=font_sm,
     )
